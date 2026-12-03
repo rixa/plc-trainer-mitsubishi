@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC Trainer — Mitsubishi Style | Belajar Ladder Logic</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a222c; --panel2:#222e3a; --line:#33465c;
+    --text:#e8eef4; --muted:#9db2c6; --accent:#e60012; --green:#2ee66b;
+    --amber:#ffb020; --blue:#3ea6ff; --rail:#8fa8bf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,#141c26,#1d2836);border-bottom:3px solid var(--accent);padding:16px 20px}
+  header h1{margin:0;font-size:22px}
+  header h1 span{color:var(--accent)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+  nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 18px;font-size:15px;cursor:pointer}
+  nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:#fff;font-weight:700}
+  main{padding:20px;max-width:1100px;margin:0 auto}
+  section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
+  section.tab.active{display:block}
+  h2{margin-top:0;font-size:19px}
+  h3{color:var(--blue);margin:22px 0 8px}
+  p,li{line-height:1.55;font-size:14.5px}
+  .muted{color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h4{margin:6px 0 4px;font-size:15px}
+  .card p{margin:4px 0;font-size:13.5px;color:var(--muted)}
+  .symbox{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:var(--panel2)}
+  code{background:#0b0f14;padding:1px 6px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--amber)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  .btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+  .btn.green{background:#128a3e}
+  .btn.small{padding:5px 10px;font-size:12.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+  .status{font-weight:700}
+  .status.run{color:var(--green)} .status.stop{color:var(--amber)}
+  /* simulator */
+  .io-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  @media(max-width:700px){.io-panel{grid-template-columns:1fr}}
+  .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .io-box h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .io-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .xbtn{background:#0b0f14;border:2px solid var(--line);color:var(--text);border-radius:8px;padding:8px 0;width:56px;cursor:pointer;font-weight:700;font-size:13px}
+  .xbtn.on{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(46,230,107,.35)}
+  .lamp{width:56px;text-align:center;font-weight:700;font-size:13px}
+  .lamp .dot{width:26px;height:26px;border-radius:50%;background:#2a3644;border:2px solid var(--line);margin:0 auto 4px}
+  .lamp.on .dot{background:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,32,.7)}
+  .lamp.on{color:var(--amber)}
+  /* ladder */
+  .ladder{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+  .rung{display:flex;align-items:stretch;margin:0 0 16px;min-width:520px}
+  .rail{width:4px;background:var(--rail);border-radius:2px;flex:none}
+  .rungnum{color:var(--muted);font-size:11px;width:26px;flex:none;padding-top:4px;text-align:right;padding-right:6px}
+  .branches{flex:1;display:flex;flex-direction:column;gap:6px;padding:2px 0}
+  .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+  .wire{height:3px;background:var(--rail);flex:1;min-width:14px;border-radius:2px}
+  .wire.hot{background:var(--green);box-shadow:0 0 6px rgba(46,230,107,.6)}
+  .el{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center;min-width:74px}
+  .el.hot{border-color:var(--green);box-shadow:0 0 8px rgba(46,230,107,.35)}
+  .el select,.el input{background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:5px;font-size:12px;padding:2px;max-width:100%}
+  .el .sym{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:1px}
+  .el .del{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:12px;padding:0 2px}
+  .outbox{display:flex;align-items:center;gap:2px;flex:none}
+  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 30px}
+  .monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+  .mon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+  .mon b{color:var(--blue)}
+  .mon .on{color:var(--green);font-weight:700}
+  .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .ex h4{margin:0 0 6px}
+  .ex .result{margin-top:8px;font-weight:700}
+  .ok{color:var(--green)} .bad{color:#ff6b6b}
+  .note{background:#13202e;border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  footer{padding:16px 20px;color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>PLC Trainer <span>— Mitsubishi Style</span></h1>
+  <p>Belajar ladder logic ala Mitsubishi (GX Works): device X · Y · M · T · C — ada tutorial simbol, simulator, dan latihan praktik.</p>
+</header>
+<nav>
+  <button data-tab="tutorial" class="active">📖 Tutorial</button>
+  <button data-tab="simulator">🛠️ Simulator</button>
+  <button data-tab="latihan">🎯 Latihan</button>
+</nav>
+<main>
+<!-- ============ TUTORIAL ============ -->
+<section id="tab-tutorial" class="tab active">
+  <h2>📖 Tutorial: Dasar-Dasar PLC Mitsubishi</h2>
+
+  <h3>1. Apa itu PLC?</h3>
+  <p>PLC (Programmable Logic Controller) itu <b>otaknya mesin</b>. Dia membaca sinyal dari tombol &amp; sensor (<b>input</b>), memprosesnya pakai program yang kita buat, lalu menyalakan/mematikan motor, lampu, solenoid, dll (<b>output</b>).</p>
+  <p>PLC bekerja dalam <b>scan cycle</b> — satu putaran yang diulang terus-menerus, cepat banget (hitungan milidetik):</p>
+  <ol>
+    <li><b>Baca semua input</b> (tombol ditekan? sensor aktif?)</li>
+    <li><b>Jalankan program</b> dari rung paling atas sampai bawah</li>
+    <li><b>Tulis output</b> (nyalakan/matikan Y)</li>
+    <li>Ulangi lagi dari langkah 1</li>
+  </ol>
+  <div class="note">Di simulator ini, 1 scan = 100 ms supaya kamu bisa <i>melihat</i> prosesnya. PLC asli jauh lebih cepat (1–10 ms per scan).</div>
+
+  <h3>2. Device Mitsubishi (alamat yang dipakai)</h3>
+  <p>Di Mitsubishi (seri FX / iQ-F, software GX Works), setiap sinyal punya alamat yang disebut <b>device</b>:</p>
+  <table>
+    <tr><th>Device</th><th>Arti</th><th>Contoh</th><th>Keterangan</th></tr>
+    <tr><td><code>X</code></td><td>Input</td><td><code>X0, X1, X2…</code></td><td>Tombol, sensor, limit switch. Penomoran <b>oktal</b>: setelah X7 lanjut X10 (tidak ada X8/X9).</td></tr>
+    <tr><td><code>Y</code></td><td>Output</td><td><code>Y0, Y1, Y2…</code></td><td>Motor (via kontaktor), lampu, solenoid. Penomoran oktal juga.</td></tr>
+    <tr><td><code>M</code></td><td>Relay internal</td><td><code>M0, M1, M2…</code></td><td>“Memori” di dalam PLC — tidak terhubung ke kabel, dipakai untuk logika bantu.</td></tr>
+    <tr><td><code>T</code></td><td>Timer</td><td><code>T0, T1…</code></td><td>Penunda waktu. T0–T199 basisnya 100 ms, jadi <code>K30</code> = 3 detik.</td></tr>
+    <tr><td><code>C</code></td><td>Counter</td><td><code>C0, C1…</code></td><td>Penghitung kejadian (mis. hitung produk lewat sensor).</td></tr>
+    <tr><td><code>D</code></td><td>Data register</td><td><code>D0, D1…</code></td><td>Menyimpan angka (nilai analog, setpoint). Di trainer ini belum dipakai.</td></tr>
+    <tr><td><code>K</code></td><td>Konstanta desimal</td><td><code>K30</code></td><td>Angka tetap, mis. preset timer/counter.</td></tr>
+  </table>
+
+  <h3>3. Simbol-Simbol Ladder</h3>
+  <p>Ladder dibaca seperti rangkaian listrik: arus mengalir dari <b>rel kiri</b> ke <b>rel kanan</b> melewati kontak-kontak, lalu menghidupkan coil di ujung kanan. Satu baris horizontal disebut <b>rung</b>.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="38" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="72" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="42" y1="8" x2="42" y2="32" stroke="#e8eef4" stroke-width="4"/><line x1="68" y1="8" x2="68" y2="32" stroke="#e8eef4" stroke-width="4"/></svg></div>
+      <h4>Kontak NO (Normally Open)</h4>
+      <p>“Saklar” yang <b>terbuka</b> saat device-nya OFF, dan <b>tertutup (mengalirkan arus)</b> saat device ON. Contoh: kontak <code>X0</code> menutup saat tombol X0 ditekan.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="38" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="72" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="42" y1="8" x2="42" y2="32" stroke="#e8eef4" stroke-width="4"/><line x1="68" y1="8" x2="68" y2="32" stroke="#e8eef4" stroke-width="4"/><line x1="40" y1="32" x2="70" y2="8" stroke="#ffb020" stroke-width="3"/></svg></div>
+      <h4>Kontak NC (Normally Closed)</h4>
+      <p>Kebalikan NO: <b>tertutup</b> saat device OFF, <b>terbuka</b> saat device ON. Dipakai untuk tombol STOP, interlock, dan logika “NOT”. Ditandai garis miring.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="35" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="75" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><circle cx="55" cy="20" r="16" fill="none" stroke="#e8eef4" stroke-width="3"/></svg></div>
+      <h4>Coil OUT</h4>
+      <p>Output di ujung kanan rung. Kalau arus sampai ke coil, device-nya (mis. <code>Y0</code> atau <code>M0</code>) jadi ON. Kalau arus putus, langsung OFF.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="35" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="75" y1="20" x2="110" y2="20" stroke="#8fa8ef" stroke-width="3"/><circle cx="55" cy="20" r="16" fill="none" stroke="#e8eef4" stroke-width="3"/><text x="55" y="25" fill="#2ee66b" font-size="13" font-weight="bold" text-anchor="middle">S</text></svg></div>
+      <h4>SET</h4>
+      <p>Sekali kena arus, device <b>ON terus</b> (mengunci/latch) walaupun arusnya sudah putus. Dimatikan pakai RST. Cocok untuk mode/memorize.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="35" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="75" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><circle cx="55" cy="20" r="16" fill="none" stroke="#e8eef4" stroke-width="3"/><text x="55" y="25" fill="#ff6b6b" font-size="13" font-weight="bold" text-anchor="middle">R</text></svg></div>
+      <h4>RST (Reset)</h4>
+      <p>Pasangan SET: saat kena arus, device yang di-SET dimatikan. RST juga dipakai untuk me-reset <b>counter</b> (nilai hitungan balik ke 0).</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="25" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="85" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><rect x="25" y="6" width="60" height="28" rx="4" fill="none" stroke="#e8eef4" stroke-width="3"/><text x="55" y="25" fill="#3ea6ff" font-size="12" font-weight="bold" text-anchor="middle">T0 K30</text></svg></div>
+      <h4>Timer (OUT T)</h4>
+      <p>Saat rung-nya ON, timer mulai menghitung. Setelah mencapai preset (<code>K30</code> = 30×100 ms = <b>3 detik</b>), kontak <code>T0</code> jadi ON. Kalau rung putus sebelum waktunya, hitungan reset ke 0. Ini timer <b>delay-ON</b>.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="25" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="85" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><rect x="25" y="6" width="60" height="28" rx="4" fill="none" stroke="#e8eef4" stroke-width="3"/><text x="55" y="25" fill="#3ea6ff" font-size="12" font-weight="bold" text-anchor="middle">C0 K5</text></svg></div>
+      <h4>Counter (OUT C)</h4>
+      <p>Menghitung berapa kali rung-nya berubah OFF→ON (rising edge). Setelah hitungan mencapai preset (<code>K5</code> = 5 kali), kontak <code>C0</code> ON. Reset pakai <code>RST C0</code>.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="35" y2="20" stroke="#8fa8bf" stroke-width="3"/><line x1="75" y1="20" x2="110" y2="20" stroke="#8fa8bf" stroke-width="3"/><circle cx="55" cy="20" r="16" fill="none" stroke="#e8eef4" stroke-width="3"/><path d="M47 26 L47 14 L52 14 L52 20 L63 20" fill="none" stroke="#ffb020" stroke-width="2.5"/></svg></div>
+      <h4>PLS (Pulse / Rising Edge)</h4>
+      <p>Output menyala <b>satu scan saja</b> tepat saat rung berubah OFF→ON, lalu mati lagi walau rung masih ON. Dipakai untuk trigger sekali jalan (mis. “tombol ditekan sekali → lakukan aksi sekali”).</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="52" viewBox="0 0 110 52"><line x1="0" y1="14" x2="110" y2="14" stroke="#8fa8bf" stroke-width="3"/><line x1="0" y1="38" x2="110" y2="38" stroke="#8fa8bf" stroke-width="3"/><line x1="14" y1="14" x2="14" y2="38" stroke="#8fa8bf" stroke-width="3"/><line x1="96" y1="14" x2="96" y2="38" stroke="#8fa8bf" stroke-width="3"/></svg></div>
+      <h4>Cabang OR (Paralel)</h4>
+      <p>Kontak yang dipasang <b>paralel</b> = logika OR: arus cukup lewat <i>salah satu</i> cabang. Kontak <b>seri</b> (sebaris) = logika AND: <i>semua</i> harus tertutup.</p>
+    </div>
+    <div class="card">
+      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><text x="55" y="26" fill="#e8eef4" font-size="15" font-weight="bold" text-anchor="middle">—[ END ]—</text></svg></div>
+      <h4>END</h4>
+      <p>Penanda akhir program. Di GX Works, program selalu ditutup instruksi END. Di trainer ini END otomatis — kamu tidak perlu menambahkannya.</p>
+    </div>
+  </div>
+
+  <h3>4. Cara Membaca Ladder</h3>
+  <ol>
+    <li>Lihat dari <b>rel kiri</b>: arus mengalir ke kanan.</li>
+    <li>Kontak NO tertutup kalau device-nya ON; kontak NC tertutup kalau device-nya OFF.</li>
+    <li>Kalau ada jalur utuh sampai coil di kanan → coil ON. Kalau semua jalur putus → coil OFF.</li>
+    <li>Rung dibaca <b>atas ke bawah</b>, diulang tiap scan. Jadi urutan rung itu penting!</li>
+  </ol>
+
+  <h3>5. Contoh Klasik: Start–Stop Motor (Seal-In)</h3>
+  <p>Rangkaian paling dasar di industri: tekan <b>START (X0)</b> sebentar → motor <b>Y0</b> nyala dan <i>tetap</i> nyala walau tombol dilepas, karena kontak Y0 sendiri mengunci (seal-in) secara paralel dengan X0. Tekan <b>STOP (X1)</b> → rangkaian putus, motor mati.</p>
+  <div class="toolbar">
+    <button class="btn" onclick="loadExample('startstop')">▶ Muat Contoh Ini ke Simulator</button>
+  </div>
+  <div class="note">Sesudah dimuat, buka tab <b>Simulator</b>, tekan RUN, lalu klik X0 sebentar dan lihat Y0 tetap menyala. Klik X1 untuk mematikan.</div>
+
+  <h3>6. Contoh: Timer Delay-ON</h3>
+  <p>X0 ON → timer T0 menghitung 3 detik → kontak T0 menutup → Y0 nyala. Matikan X0, semuanya reset.</p>
+  <div class="toolbar">
+    <button class="btn" onclick="loadExample('timer')">▶ Muat Contoh Timer</button>
+  </div>
+
+  <h3>7. Contoh: Counter 5 Kali</h3>
+  <p>Setiap X0 ditekan (OFF→ON), counter C0 bertambah 1. Setelah 5 kali, Y0 nyala. X1 me-reset counter.</p>
+  <div class="toolbar">
+    <button class="btn" onclick="loadExample('counter')">▶ Muat Contoh Counter</button>
+  </div>
+</section>
+<!-- ============ SIMULATOR ============ -->
+<section id="tab-simulator" class="tab">
+  <h2>🛠️ Simulator Ladder (Mitsubishi Style)</h2>
+  <p class="muted">Susun rung dengan kontak &amp; coil, tekan <b>RUN</b>, lalu mainkan input X0–X7. Jalur yang dialiri arus menyala hijau. Timer basis 100 ms (<code>K10</code> = 1 detik).</p>
+
+  <div class="toolbar">
+    <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
+    <span class="status stop" id="runStatus">■ STOP</span>
+    <button class="btn secondary" onclick="addRung()">+ Tambah Rung</button>
+    <button class="btn secondary" onclick="resetSim()">↺ Reset Device</button>
+    <button class="btn secondary" onclick="clearProgram()">🗑 Kosongkan Program</button>
+  </div>
+
+  <div class="io-panel">
+    <div class="io-box"><h4>INPUT — klik untuk ON/OFF (tombol &amp; sensor)</h4><div class="io-grid" id="inputPanel"></div></div>
+    <div class="io-box"><h4>OUTPUT — lampu indikator Y</h4><div class="io-grid" id="outputPanel"></div></div>
+  </div>
+
+  <div class="ladder" id="ladder"></div>
+
+  <h3>Monitor Device</h3>
+  <div class="monitor" id="monitor"></div>
+</section>
+
+<!-- ============ LATIHAN ============ -->
+<section id="tab-latihan" class="tab">
+  <h2>🎯 Latihan Praktik</h2>
+  <p class="muted">Kerjakan tiap soal di tab <b>Simulator</b>, lalu kembali ke sini dan tekan <b>Cek Jawaban</b>. Pemeriksa akan menjalankan programmu dengan urutan input otomatis dan menilai hasilnya. Kalau mentok, ada tombol <b>Lihat Contoh Jawaban</b> — tapi coba dulu sendiri ya!</p>
+  <div id="exerciseList"></div>
+</section>
+</main>
+<footer>PLC Trainer — Mitsubishi Style · dibuat untuk belajar ladder logic · device X/Y/M/T/C, timer 100 ms · bukan software resmi Mitsubishi Electric</footer>
+
+<script>
+/* ================= ENGINE ================= */
+const X_DEVS=['X0','X1','X2','X3','X4','X5','X6','X7'];
+const Y_DEVS=['Y0','Y1','Y2','Y3','Y4','Y5','Y6','Y7'];
+const M_DEVS=['M0','M1','M2','M3','M4','M5','M6','M7'];
+const T_DEVS=['T0','T1','T2','T3'];
+const C_DEVS=['C0','C1','C2','C3'];
+const CONTACT_DEVS=[...X_DEVS,...Y_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
+const COIL_DEVS=[...Y_DEVS,...M_DEVS];
+
+function freshState(){
+  const st={bits:{},timers:{},counters:{},prev:{}};
+  [...Y_DEVS,...M_DEVS].forEach(d=>st.bits[d]=false);
+  T_DEVS.forEach(d=>st.timers[d]={cur:0,preset:0,done:false});
+  C_DEVS.forEach(d=>st.counters[d]={cur:0,preset:0,done:false});
+  return st;
+}
+function readBit(st,dev,inputs){
+  if(dev[0]==='X') return !!inputs[dev];
+  if(dev[0]==='T') return st.timers[dev].done;
+  if(dev[0]==='C') return st.counters[dev].done;
+  return !!st.bits[dev];
+}
+function rungCond(st,rung,inputs){
+  return rung.branches.some(br=>br.every(el=>{
+    const b=readBit(st,el.dev,inputs);
+    return el.kind==='NO'?b:!b;
+  }));
+}
+function step(st,prog,inputs){
+  // 1) hitung semua kondisi rung dari snapshot awal scan
+  const conds=prog.map(r=>rungCond(st,r,inputs));
+  // 2) terapkan output
+  prog.forEach((r,i)=>{
+    const cond=conds[i], out=r.out, prev=!!st.prev[i];
+    if(out.kind==='OUT'){ st.bits[out.dev]=cond; }
+    else if(out.kind==='SET'){ if(cond) st.bits[out.dev]=true; }
+    else if(out.kind==='RST'){
+      if(cond){
+        if(out.dev[0]==='C'){ st.counters[out.dev].cur=0; st.counters[out.dev].done=false; }
+        else if(out.dev[0]==='T'){ st.timers[out.dev].cur=0; st.timers[out.dev].done=false; }
+        else st.bits[out.dev]=false;
+      }
+    }
+    else if(out.kind==='PLS'){ st.bits[out.dev]=cond&&!prev; }
+    else if(out.kind==='T'){
+      const t=st.timers[out.dev]; t.preset=out.preset;
+      if(cond){ t.cur=Math.min(t.cur+1,t.preset); } else { t.cur=0; }
+      t.done=t.cur>=t.preset&&t.preset>0;
+    }
+    else if(out.kind==='C'){
+      const c=st.counters[out.dev]; c.preset=out.preset;
+      if(cond&&!prev) c.cur++;
+      c.done=c.cur>=c.preset&&c.preset>0;
+    }
+    st.prev[i]=cond;
+  });
+}
+/* ================= PROGRAM & EDITOR ================= */
+let program=[];
+let inputs={}; X_DEVS.forEach(d=>inputs[d]=false);
+let state=freshState();
+let running=false, timerId=null;
+
+function newEl(){ return {kind:'NO',dev:'X0'}; }
+function newRung(){ return {branches:[[newEl()]], out:{kind:'OUT',dev:'Y0',preset:30}}; }
+function addRung(){ program.push(newRung()); renderLadder(); }
+function clearProgram(){ program=[]; state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function resetSim(){ state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+
+function symText(el){
+  return el.kind==='NO' ? '┤ ├' : '┤/├';
+}
+function outSym(out){
+  if(out.kind==='OUT') return '( )';
+  if(out.kind==='SET') return '(S)';
+  if(out.kind==='RST') return '(R)';
+  if(out.kind==='PLS') return '(↑)';
+  if(out.kind==='T') return '[T K'+out.preset+']';
+  if(out.kind==='C') return '[C K'+out.preset+']';
+  return '( )';
+}
+function opts(list,sel){
+  return list.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+d+'</option>').join('');
+}
+function elPower(el){
+  const b=readBit(state,el.dev,inputs);
+  return el.kind==='NO'?b:!b;
+}
+
+function renderLadder(){
+  const wrap=document.getElementById('ladder');
+  if(program.length===0){
+    wrap.innerHTML='<p class="muted" style="margin:4px">Program kosong. Klik “+ Tambah Rung” untuk mulai, atau muat contoh dari tab Tutorial.</p>';
+    return;
+  }
+  let html='';
+  program.forEach((rung,ri)=>{
+    const powered=rungCond(state,rung,inputs);
+    html+='<div class="rung"><div class="rungnum">'+(ri+1)+'</div><div class="rail"></div><div class="branches">';
+    rung.branches.forEach((br,bi)=>{
+      const brHot=br.every(el=>elPower(el));
+      html+='<div class="branch"><div class="wire'+(brHot?' hot':'')+'"></div>';
+      br.forEach((el,ei)=>{
+        const hot=elPower(el);
+        html+='<div class="el'+(hot?' hot':'')+'">'
+          +'<div class="sym">'+symText(el)+'</div>'
+          +'<select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
+          +'<option value="NO"'+(el.kind==='NO'?' selected':'')+'>NO</option>'
+          +'<option value="NC"'+(el.kind==='NC'?' selected':'')+'>NC</option></select> '
+          +'<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(CONTACT_DEVS,el.dev)+'</select>'
+          +' <button class="del" title="Hapus kontak" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
+          +'</div><div class="wire'+(hot?' hot':'')+'"></div>';
+      });
+      html+='</div>';
+    });
+    html+='</div><div class="outbox"><div class="wire'+(powered?' hot':'')+'" style="min-width:20px"></div>';
+    const o=rung.out;
+    html+='<div class="el'+(powered?' hot':'')+'"><div class="sym">'+outSym(o)+'</div>'
+      +'<select onchange="setOutKind('+ri+',this.value)">'
+      +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
+      +'</select> ';
+    if(o.kind==='T') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(T_DEVS,o.dev)+'</select>';
+    else if(o.kind==='C') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(C_DEVS,o.dev)+'</select>';
+    else if(o.kind==='RST') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts([...COIL_DEVS,...C_DEVS,...T_DEVS],o.dev)+'</select>';
+    else html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(COIL_DEVS,o.dev)+'</select>';
+    if(o.kind==='T'||o.kind==='C') html+=' K<input type="number" min="1" max="999" value="'+o.preset+'" style="width:52px" onchange="setOutPreset('+ri+',this.value)">';
+    html+='</div></div><div class="rail"></div></div>';
+    html+='<div class="rungtools">'
+      +'<button class="btn secondary small" onclick="addEl('+ri+',0)">+ Kontak (seri)</button>'
+      +'<button class="btn secondary small" onclick="addBranch('+ri+')">+ Cabang OR</button>'
+      +'<button class="btn secondary small" onclick="delRung('+ri+')">Hapus Rung</button>'
+      +'</div>';
+  });
+  wrap.innerHTML=html;
+}
+function setElKind(ri,bi,ei,v){ program[ri].branches[bi][ei].kind=v; renderLadder(); }
+function setElDev(ri,bi,ei,v){ program[ri].branches[bi][ei].dev=v; renderLadder(); }
+function delEl(ri,bi,ei){ program[ri].branches[bi].splice(ei,1); if(program[ri].branches[bi].length===0) program[ri].branches.splice(bi,1); if(program[ri].branches.length===0) program[ri].branches.push([newEl()]); renderLadder(); }
+function addEl(ri,bi){ program[ri].branches[bi].push(newEl()); renderLadder(); }
+function addBranch(ri){ program[ri].branches.push([newEl()]); renderLadder(); }
+function delRung(ri){ program.splice(ri,1); state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
+function setOutKind(ri,v){
+  const o=program[ri].out; o.kind=v;
+  if(v==='T'&&!T_DEVS.includes(o.dev)) o.dev='T0';
+  if(v==='C'&&!C_DEVS.includes(o.dev)) o.dev='C0';
+  if((v==='OUT'||v==='SET'||v==='PLS')&&!COIL_DEVS.includes(o.dev)) o.dev='Y0';
+  if(v==='RST'&&![...COIL_DEVS,...C_DEVS,...T_DEVS].includes(o.dev)) o.dev='Y0';
+  renderLadder();
+}
+function setOutDev(ri,v){ program[ri].out.dev=v; renderLadder(); }
+function setOutPreset(ri,v){ program[ri].out.preset=Math.max(1,parseInt(v)||1); renderLadder(); }
+
+/* ================= LIVE SIM ================= */
+function renderInputs(){
+  document.getElementById('inputPanel').innerHTML=X_DEVS.map(d=>
+    '<button class="xbtn'+(inputs[d]?' on':'')+'" onclick="toggleInput(\''+d+'\')">'+d+'</button>').join('');
+}
+function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ renderLadder(); } }
+function renderOutputs(){
+  document.getElementById('outputPanel').innerHTML=Y_DEVS.map(d=>
+    '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+d+'</div>').join('');
+}
+function renderMonitor(){
+  let html='';
+  M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+d+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
+  T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
+  C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
+  document.getElementById('monitor').innerHTML=html;
+}
+function tick(){
+  step(state,program,inputs);
+  renderLadder(); renderOutputs(); renderMonitor();
+}
+function toggleRun(){
+  running=!running;
+  const btn=document.getElementById('btnRun'), st=document.getElementById('runStatus');
+  if(running){ btn.textContent='⏸ STOP'; st.textContent='▶ RUN (scan 100 ms)'; st.className='status run'; timerId=setInterval(tick,100); }
+  else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(timerId); }
+}
+
+/* ================= CONTOH ================= */
+const EXAMPLES={
+  startstop:[
+    {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
+  ],
+  timer:[
+    {branches:[[{kind:'NO',dev:'X0'}]], out:{kind:'T',dev:'T0',preset:30}},
+    {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
+  ],
+  counter:[
+    {branches:[[{kind:'NO',dev:'X0'}]], out:{kind:'C',dev:'C0',preset:5}},
+    {branches:[[{kind:'NO',dev:'X1'}]], out:{kind:'RST',dev:'C0',preset:30}},
+    {branches:[[{kind:'NO',dev:'C0'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
+  ]
+};
+function loadExample(name){
+  program=JSON.parse(JSON.stringify(EXAMPLES[name]));
+  state=freshState();
+  renderLadder(); renderMonitor(); renderOutputs();
+  switchTab('simulator');
+}
+/* ================= LATIHAN ================= */
+const EXERCISES=[
+  {
+    id:'ex1', title:'Latihan 1 — Start–Stop Motor (Seal-In)',
+    desc:'Buat rangkaian: tekan <b>X0 (START)</b> sebentar → <b>Y0</b> nyala dan <i>tetap</i> nyala walau X0 dilepas. Tekan <b>X1 (STOP)</b> → Y0 mati. Petunjuk: pakai kontak Y0 sendiri sebagai cabang OR (seal-in), dan kontak NC X1 sebagai pemutus.',
+    solution:EXAMPLES.startstop,
+    test:function(run){
+      let s=run([{X0:true},1],[{X0:false},3]);
+      if(!s.bits.Y0) return 'Y0 tidak mengunci setelah X0 dilepas. Cek cabang seal-in (kontak Y0 paralel dengan X0).';
+      s=run([{X0:false,X1:true},1],[{X1:false},1]);
+      if(s.bits.Y0) return 'Y0 tidak mati saat X1 (STOP) ditekan. Pastikan ada kontak NC X1 yang memutus rangkaian.';
+      return null;
+    }
+  },
+  {
+    id:'ex2', title:'Latihan 2 — Interlock Dua Motor',
+    desc:'<b>X0</b> menyalakan <b>Y0</b>, <b>X2</b> menyalakan <b>Y1</b> — tapi keduanya <b>tidak boleh nyala bersamaan</b> (interlock). Petunjuk: tambahkan kontak NC Y1 di rung Y0, dan kontak NC Y0 di rung Y1.',
+    solution:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'Y1'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
+      {branches:[[{kind:'NO',dev:'X2'},{kind:'NC',dev:'Y0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
+    ],
+    test:function(run){
+      let s=run([{X0:true},2]);
+      if(!s.bits.Y0||s.bits.Y1) return 'X0 ditekan tapi Y0 tidak nyala sendirian.';
+      s=run([{X0:true,X2:true},2]);
+      if(s.bits.Y0&&s.bits.Y1) return 'Y0 dan Y1 nyala bersamaan — interlock belum bekerja.';
+      s=run([{X0:false,X2:true},2]);
+      if(!s.bits.Y1||s.bits.Y0) return 'X2 ditekan (X0 lepas) tapi Y1 tidak nyala sendirian.';
+      return null;
+    }
+  },
+  {
+    id:'ex3', title:'Latihan 3 — Timer Delay-ON 3 Detik',
+    desc:'Saat <b>X0</b> ON, <b>Y0</b> baru nyala setelah <b>3 detik</b> (pakai timer <code>T0</code> preset <code>K30</code>). X0 dimatikan → Y0 ikut mati.',
+    solution:EXAMPLES.timer,
+    test:function(run){
+      let s=run([{X0:true},20]);
+      if(s.bits.Y0) return 'Y0 sudah nyala sebelum 3 detik — preset timer mungkin terlalu kecil (harus K30).';
+      s=run([{X0:true},20]);
+      if(!s.bits.Y0) return 'Sudah lebih dari 3 detik tapi Y0 belum nyala. Cek rung timer T0 dan kontak T0 → Y0.';
+      s=run([{X0:false},2]);
+      if(s.bits.Y0) return 'X0 dimatikan tapi Y0 masih nyala.';
+      return null;
+    }
+  },
+  {
+    id:'ex4', title:'Latihan 4 — Counter 5 Kali Tekan',
+    desc:'Setiap <b>X0</b> ditekan, hitungan bertambah 1 (pakai counter <code>C0</code> preset <code>K5</code>). Setelah 5 kali, <b>Y0</b> nyala. <b>X1</b> me-reset hitungan ke 0.',
+    solution:EXAMPLES.counter,
+    test:function(run){
+      const pulse=[[{X0:true},1],[{X0:false},1]];
+      let s=run(...pulse,...pulse,...pulse,...pulse);
+      if(s.bits.Y0) return 'Y0 nyala sebelum 5 kali tekan — preset counter mungkin bukan K5.';
+      s=run(...pulse);
+      if(!s.bits.Y0) return 'Sudah 5 kali tekan tapi Y0 belum nyala. Cek counter C0 K5 dan kontak C0 → Y0.';
+      s=run([{X1:true},1],[{X1:false},1]);
+      if(s.bits.Y0) return 'X1 ditekan tapi counter tidak ter-reset (Y0 masih nyala). Tambahkan RST C0.';
+      return null;
+    }
+  },
+  {
+    id:'ex5', title:'Latihan 5 — Dua Lampu Bergantian (Timer Berantai)',
+    desc:'Saat <b>X0</b> ON: <b>Y0</b> nyala 2 detik, lalu <b>Y1</b> nyala 2 detik, bergantian terus. Petunjuk: rantai dua timer — <code>T0 K20</code> jalan saat X0 ON dan T1 belum selesai; <code>T1 K20</code> jalan saat T0 selesai. Y0 = X0 dan T0 belum selesai; Y1 = kontak T0.',
+    solution:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'T1'}]], out:{kind:'T',dev:'T0',preset:20}},
+      {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'T',dev:'T1',preset:20}},
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'T0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
+      {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
+    ],
+    test:function(run){
+      let s=run([{X0:true},10]);
+      if(!s.bits.Y0||s.bits.Y1) return 'Fase pertama salah: di detik ke-1 harusnya Y0 nyala, Y1 mati.';
+      s=run([{X0:true},20]);
+      if(!s.bits.Y1||s.bits.Y0) return 'Fase kedua salah: di detik ke-3 harusnya Y1 nyala, Y0 mati.';
+      s=run([{X0:true},20]);
+      if(!s.bits.Y0||s.bits.Y1) return 'Tidak kembali ke Y0 di detik ke-5 — rantai timer belum berputar (cek NC T1 di rung T0).';
+      return null;
+    }
+  }
+];
+
+function runChecker(ex){
+  const st=freshState();
+  const inp={}; X_DEVS.forEach(d=>inp[d]=false);
+  const run=function(){
+    for(const [set,ticks] of arguments){
+      Object.assign(inp,set);
+      for(let i=0;i<ticks;i++) step(st,program,inp);
+    }
+    return st;
+  };
+  return ex.test(run);
+}
+function checkExercise(id){
+  const ex=EXERCISES.find(e=>e.id===id);
+  const el=document.getElementById('res-'+id);
+  if(program.length===0){ el.innerHTML='<span class="bad">❌ Program masih kosong — buat dulu di tab Simulator.</span>'; return; }
+  const err=runChecker(ex);
+  el.innerHTML=err? '<span class="bad">❌ Belum benar: '+err+'</span>' : '<span class="ok">✅ Benar! Kerja bagus — lanjut ke latihan berikutnya.</span>';
+}
+function loadSolution(id){
+  const ex=EXERCISES.find(e=>e.id===id);
+  program=JSON.parse(JSON.stringify(ex.solution));
+  state=freshState();
+  renderLadder(); renderMonitor(); renderOutputs();
+  switchTab('simulator');
+}
+function renderExercises(){
+  document.getElementById('exerciseList').innerHTML=EXERCISES.map(ex=>
+    '<div class="ex"><h4>'+ex.title+'</h4><p>'+ex.desc+'</p>'
+    +'<div class="toolbar"><button class="btn" onclick="checkExercise(\''+ex.id+'\')">✔ Cek Jawaban</button>'
+    +'<button class="btn secondary" onclick="loadSolution(\''+ex.id+'\')">Lihat Contoh Jawaban</button></div>'
+    +'<div class="result" id="res-'+ex.id+'"></div></div>'
+  ).join('');
+}
+
+/* ================= TABS & INIT ================= */
+function switchTab(name){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+program=JSON.parse(JSON.stringify(EXAMPLES.startstop));
+renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderExercises();
+</script>
+</body>
+</html>
