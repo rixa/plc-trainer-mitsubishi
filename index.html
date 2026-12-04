@@ -72,6 +72,8 @@
   .gx-el{text-align:center;flex:none;padding:0 1px}
   .gx-el .dev{font-size:11px;font-weight:700;height:14px;color:#111}
   .gx-el.hot .dev{color:#0033cc}
+  .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect{stroke:#0033cc}
+  .gx-el.hot svg text{fill:#0033cc}
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
   /* editor ladder (dark) */
@@ -323,7 +325,7 @@ function step(st,prog,inputs){
 }
 /* ================= GX-STYLE LADDER RENDERER ================= */
 function gxContactSVG(kind,hot){
-  const c=hot?'#0033cc':'#111';
+  const c='#111';
   const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="2"/>':'';
   return '<svg width="60" height="30" viewBox="0 0 60 30">'
     +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="2"/>'
@@ -332,32 +334,44 @@ function gxContactSVG(kind,hot){
     +'<line x1="40" y1="4" x2="40" y2="26" stroke="'+c+'" stroke-width="3"/>'+slash+'</svg>';
 }
 function gxCoilSVG(out,hot){
-  const c=hot?'#0033cc':'#111';
+  const c='#111';
   if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg>';
   const label={SET:'SET',RST:'RST',PLS:'PLS',T:out.dev,C:out.dev}[out.kind]||out.kind;
   const sub=(out.kind==='T'||out.kind==='C')?'<text x="32" y="26" fill="'+c+'" font-size="10" text-anchor="middle">K'+out.preset+'</text>':'';
   return '<svg width="64" height="30" viewBox="0 0 64 30"><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="2"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="2"/><text x="32" y="15" fill="'+c+'" font-size="10" font-weight="bold" text-anchor="middle">'+label+'</text>'+sub+'</svg>';
 }
-function renderGX(prog,st,inputs,elId){
+let gxRefs=[];
+function buildGX(prog,elId){
   let html='', stepNo=0;
-  prog.forEach((rung)=>{
-    const powered=rungCond(st,rung,inputs);
+  prog.forEach((rung,ri)=>{
     html+='<div class="gx-rung"><div class="gx-step">'+stepNo+'</div><div class="gx-rail"></div><div class="gx-branches">';
-    rung.branches.forEach(br=>{
-      html+='<div class="gx-branch"><div class="gx-wire'+(br.every(el=>elPow(st,el,inputs))?' hot':'')+'"></div>';
-      br.forEach(el=>{
-        const hot=elPow(st,el,inputs);
-        html+='<div class="gx-el'+(hot?' hot':'')+'"><div class="dev">'+el.dev+'</div>'+gxContactSVG(el.kind,hot)+'</div><div class="gx-wire'+(hot?' hot':'')+'"></div>';
+    rung.branches.forEach((br,bi)=>{
+      html+='<div class="gx-branch"><div class="gx-wire" data-gx="w:'+ri+':'+bi+':-1"></div>';
+      br.forEach((el,ei)=>{
+        html+='<div class="gx-el" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="dev">'+el.dev+'</div>'+gxContactSVG(el.kind,false)+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
       html+='</div>';
     });
-    html+='</div><div class="gx-out"><div class="gx-wire'+(powered?' hot':'')+'" style="min-width:22px"></div>'
-      +'<div class="gx-el'+(powered?' hot':'')+'"><div class="dev">'+rung.out.dev+'</div>'+gxCoilSVG(rung.out,powered)+'</div></div><div class="gx-rail"></div></div>';
+    html+='</div><div class="gx-out"><div class="gx-wire" data-gx="o:'+ri+'" style="min-width:22px"></div>'
+      +'<div class="gx-el" data-gx="c:'+ri+'"><div class="dev">'+rung.out.dev+'</div>'+gxCoilSVG(rung.out,false)+'</div></div><div class="gx-rail"></div></div>';
     stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+3;
   });
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
-  document.getElementById(elId).innerHTML=html;
+  const box=document.getElementById(elId);
+  box.innerHTML=html;
+  gxRefs=[...box.querySelectorAll('[data-gx]')].map(n=>({n,parts:n.dataset.gx.split(':'),h:null}));
 }
+function updateGX(prog,st,inputs){
+  for(const r of gxRefs){
+    const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
+    let hot;
+    if(t==='e') hot=elPow(st,prog[ri].branches[bi][ei],inputs);
+    else if(t==='w') hot= ei<0 ? prog[ri].branches[bi].every(el=>elPow(st,el,inputs)) : elPow(st,prog[ri].branches[bi][ei],inputs);
+    else hot=rungCond(st,prog[ri],inputs);
+    if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
+  }
+}
+function renderGX(prog,st,inputs,elId){ buildGX(prog,elId); updateGX(prog,st,inputs); }
 function elPow(st,el,inputs){
   const b=readBit(st,el.dev,inputs);
   return el.kind==='NO'?b:!b;
@@ -457,27 +471,37 @@ function exToggleInput(d){
   exRenderInputs();
   if(!exRunning) exRenderLadder();
 }
-function exRenderInputs(){
+let exInBtns={}, exOutLamps={}, exMonCache='';
+function exBuildPanels(){
   const ex=EXAMPLES[exKey];
   document.getElementById('exInputs').innerHTML=X_DEVS.map(d=>{
     const isSensor=ex.sensors.includes(d);
     const lbl=isSensor? (ex.sensorLabels[d]||'sensor') : (ex.inputLabels[d]||'');
-    return '<button class="xbtn'+(exInputs[d]?' on':'')+(isSensor?' sensor':'')+'" onclick="exToggleInput(\''+d+'\')">'+d+(lbl?'<small>'+lbl+'</small>':'')+'</button>';
+    return '<button class="xbtn'+(isSensor?' sensor':'')+'" data-x="'+d+'" onclick="exToggleInput(\''+d+'\')">'+d+(lbl?'<small>'+lbl+'</small>':'')+'</button>';
   }).join('');
+  exInBtns={}; document.querySelectorAll('#exInputs [data-x]').forEach(b=>exInBtns[b.dataset.x]=b);
+  document.getElementById('exOutputs').innerHTML=Y_DEVS.map(d=>
+    '<div class="lamp" data-y="'+d+'"><div class="dot"></div>'+d+'</div>').join('');
+  exOutLamps={}; document.querySelectorAll('#exOutputs [data-y]').forEach(b=>exOutLamps[b.dataset.y]=b);
+  exMonCache='';
+}
+function exRenderInputs(){
+  X_DEVS.forEach(d=>{ const b=exInBtns[d]; if(b) b.classList.toggle('on',!!exInputs[d]); });
 }
 function exRenderOutputs(){
-  document.getElementById('exOutputs').innerHTML=Y_DEVS.map(d=>
-    '<div class="lamp'+(exState.bits[d]?' on':'')+'"><div class="dot"></div>'+d+'</div>').join('');
+  Y_DEVS.forEach(d=>{ const b=exOutLamps[d]; if(b) b.classList.toggle('on',!!exState.bits[d]); });
 }
 function exRenderMonitor(){
   let html='';
   M_DEVS.forEach(d=>{ if(exState.bits[d]) html+='<div class="mon"><b>'+d+'</b> : <span class="on">ON</span></div>'; });
   T_DEVS.forEach(d=>{ const t=exState.timers[d]; if(t.preset>0) html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
   C_DEVS.forEach(d=>{ const c=exState.counters[d]; if(c.preset>0) html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
-  document.getElementById('exMonitor').innerHTML=html||'<div class="mon">—</div>';
+  const out=html||'<div class="mon">—</div>';
+  if(out!==exMonCache){ exMonCache=out; document.getElementById('exMonitor').innerHTML=out; }
 }
-function exRenderLadder(){ renderGX(EXAMPLES[exKey].program, exState, exInputs, 'gxLadder'); }
-function exRenderAll(){ exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); renderMachine(); }
+function exRenderLadder(){ updateGX(EXAMPLES[exKey].program, exState, exInputs); }
+function exRenderAll(){ exBuildPanels(); buildGX(EXAMPLES[exKey].program,'gxLadder'); buildMachine(); exUpdateAll(); }
+function exUpdateAll(){ exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); updateMachine(); }
 
 function machineSensors(){
   const ex=EXAMPLES[exKey], t=ex.machine.type;
@@ -505,61 +529,101 @@ function machineUpdate(){
     if(Y.Y1) ms.level=Math.max(0,ms.level-2.4);
   }
 }
-function renderMachine(){
-  const t=EXAMPLES[exKey].machine.type, ms=machineState, Y=exState.bits;
+let mRefs={};
+function buildMachine(){
+  const t=EXAMPLES[exKey].machine.type;
   let svg='';
   if(t==='conveyor'){
-    const boxes=ms.boxes.map(b=>'<rect x="'+b.x+'" y="58" width="34" height="30" rx="3" fill="#c98a3d" stroke="#7a4d16" stroke-width="2"/><line x1="'+b.x+'" y1="73" x2="'+(b.x+34)+'" y2="73" stroke="#7a4d16" stroke-width="2"/>').join('');
+    let boxes='';
+    for(let i=0;i<10;i++) boxes+='<g class="mbox" style="display:none"><rect x="0" y="58" width="34" height="30" rx="3" fill="#c98a3d" stroke="#7a4d16" stroke-width="2"/><line x1="0" y1="73" x2="34" y2="73" stroke="#7a4d16" stroke-width="2"/></g>';
     svg='<svg viewBox="0 0 680 150">'
       +'<rect x="10" y="88" width="660" height="14" fill="#3a4a5c"/><rect x="10" y="88" width="660" height="4" fill="#5b7186"/>'
       +[40,140,240,340,440,540,640].map(x=>'<circle cx="'+x+'" cy="109" r="7" fill="#22303f" stroke="#5b7186" stroke-width="2"/>').join('')
       +'<rect x="20" y="116" width="10" height="26" fill="#3a4a5c"/><rect x="650" y="116" width="10" height="26" fill="#3a4a5c"/>'
       +boxes
-      +'<rect x="428" y="26" width="8" height="62" fill="'+(exInputs.X2?'#2ee66b':'#ffb020')+'"/>'
+      +'<rect id="mSensor" x="428" y="26" width="8" height="62" fill="#ffb020"/>'
       +'<text x="432" y="18" fill="#e8eef4" font-size="12" text-anchor="middle">sensor X2</text>'
-      +'<circle cx="640" cy="30" r="11" fill="'+(Y.Y1?'#2ee66b':'#2a3644')+'" stroke="#5b7186" stroke-width="2"/>'
+      +'<circle id="mLampY1" cx="640" cy="30" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/>'
       +'<text x="640" y="56" fill="#e8eef4" font-size="11" text-anchor="middle">Y1 selesai</text>'
-      +'<text x="20" y="140" fill="'+(Y.Y0?'#2ee66b':'#9db2c6')+'" font-size="13" font-weight="bold">MOTOR Y0: '+(Y.Y0?'JALAN':'STOP')+'</text>'
-      +'<text x="660" y="140" fill="#e8eef4" font-size="13" text-anchor="end">Terhitung: '+exState.counters.C0.cur+' / 5</text>'
+      +'<text id="mMotorTxt" x="20" y="140" fill="#9db2c6" font-size="13" font-weight="bold">MOTOR Y0: STOP</text>'
+      +'<text id="mCountTxt" x="660" y="140" fill="#e8eef4" font-size="13" text-anchor="end">Terhitung: 0 / 5</text>'
       +'</svg>';
   } else if(t==='motor'){
     svg='<svg viewBox="0 0 680 190">'
       +'<circle cx="340" cy="92" r="62" fill="#22303f" stroke="#5b7186" stroke-width="3"/>'
-      +'<g transform="rotate('+ms.angle+' 340 92)"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="#3ea6ff"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="#3ea6ff"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="#3ea6ff"/></g>'
+      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="#3ea6ff"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="#3ea6ff"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="#3ea6ff"/></g>'
       +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
       +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
-      +'<text x="340" y="184" fill="'+(Y.Y0?'#2ee66b':'#9db2c6')+'" font-size="14" font-weight="bold" text-anchor="middle">MOTOR Y0: '+(Y.Y0?'BERPUTAR':'DIAM')+'</text>'
+      +'<text id="mMotorTxt" x="340" y="184" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">MOTOR Y0: DIAM</text>'
       +'</svg>';
   } else if(t==='traffic'){
-    const lamp=(y,on,color,label)=>'<circle cx="340" cy="'+y+'" r="26" fill="'+(on?color:'#2a3644')+'" stroke="#5b7186" stroke-width="3"/>'+(on?'<circle cx="340" cy="'+y+'" r="34" fill="none" stroke="'+color+'" stroke-width="2" opacity="0.5"/>':'')+'<text x="385" y="'+(y+5)+'" fill="#e8eef4" font-size="13">'+label+'</text>';
+    const lamp=(id,y,color,label)=>'<circle id="mH'+id+'" cx="340" cy="'+y+'" r="34" fill="none" stroke="'+color+'" stroke-width="2" opacity="0.5" style="display:none"/><circle id="mL'+id+'" cx="340" cy="'+y+'" r="26" fill="#2a3644" stroke="#5b7186" stroke-width="3"/><text x="385" y="'+(y+5)+'" fill="#e8eef4" font-size="13">'+label+'</text>';
     svg='<svg viewBox="0 0 680 250">'
       +'<rect x="305" y="8" width="70" height="196" rx="12" fill="#141c26" stroke="#5b7186" stroke-width="3"/>'
-      +lamp(42,Y.Y2,'#ff3b30','Y2 MERAH')
-      +lamp(106,Y.Y1,'#ffb020','Y1 KUNING')
-      +lamp(170,Y.Y0,'#2ee66b','Y0 HIJAU')
+      +lamp('2',42,'#ff3b30','Y2 MERAH')
+      +lamp('1',106,'#ffb020','Y1 KUNING')
+      +lamp('0',170,'#2ee66b','Y0 HIJAU')
       +'<rect x="332" y="204" width="16" height="40" fill="#3a4a5c"/>'
       +'</svg>';
   } else if(t==='tank'){
-    const lvl=ms.level, waterH=lvl*1.5;
     svg='<svg viewBox="0 0 680 230">'
       +'<rect x="250" y="30" width="180" height="160" fill="none" stroke="#5b7186" stroke-width="3"/>'
-      +'<rect x="252" y="'+(188-waterH)+'" width="176" height="'+waterH+'" fill="#3ea6ff" opacity="0.75"/>'
+      +'<rect id="mWater" x="252" y="166" width="176" height="22" fill="#3ea6ff" opacity="0.75"/>'
       +'<line x1="250" y1="56" x2="430" y2="56" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="60" fill="#ffb020" font-size="12">X1 level atas</text>'
       +'<line x1="250" y1="170" x2="430" y2="170" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="174" fill="#ffb020" font-size="12">X2 level bawah</text>'
-      +'<path d="M120 60 L250 60" stroke="'+(Y.Y0?'#3ea6ff':'#3a4a5c')+'" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="#22303f" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
-      +'<text x="95" y="102" fill="'+(Y.Y0?'#2ee66b':'#9db2c6')+'" font-size="12" text-anchor="middle">Y0 '+(Y.Y0?'ON':'OFF')+'</text>'
-      +'<path d="M340 190 L340 216 L560 216" stroke="'+(Y.Y1?'#3ea6ff':'#3a4a5c')+'" stroke-width="7" fill="none"/><text x="470" y="208" fill="#e8eef4" font-size="12">katup buang Y1 '+(Y.Y1?'BUKA':'tutup')+'</text>'
-      +'<circle cx="580" cy="60" r="11" fill="'+(Y.Y2?'#2ee66b':'#2a3644')+'" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">Y2 penuh</text>'
-      +'<text x="340" y="226" fill="#e8eef4" font-size="13" text-anchor="middle">Level: '+Math.round(lvl)+'%</text>'
+      +'<path id="mPipeIn" d="M120 60 L250 60" stroke="#3a4a5c" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="#22303f" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
+      +'<text id="mPumpTxt" x="95" y="102" fill="#9db2c6" font-size="12" text-anchor="middle">Y0 OFF</text>'
+      +'<path id="mPipeOut" d="M340 190 L340 216 L560 216" stroke="#3a4a5c" stroke-width="7" fill="none"/><text id="mValveTxt" x="470" y="208" fill="#e8eef4" font-size="12">katup buang Y1 tutup</text>'
+      +'<circle id="mLampY2" cx="580" cy="60" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">Y2 penuh</text>'
+      +'<text id="mLevelTxt" x="340" y="226" fill="#e8eef4" font-size="13" text-anchor="middle">Level: 15%</text>'
       +'</svg>';
   }
-  document.getElementById('machine').innerHTML=svg;
+  const box=document.getElementById('machine');
+  box.innerHTML=svg;
+  mRefs={};
+  ['mSensor','mLampY1','mMotorTxt','mCountTxt','mFan','mL0','mL1','mL2','mH0','mH1','mH2','mWater','mPipeIn','mPipeOut','mPumpTxt','mValveTxt','mLampY2','mLevelTxt'].forEach(id=>{
+    const n=document.getElementById(id); if(n) mRefs[id]=n;
+  });
+  mRefs.boxes=[...box.querySelectorAll('.mbox')];
 }
+function setTxt(el,txt){ if(el && el.textContent!==txt) el.textContent=txt; }
+function setFill(el,color){ if(el && el.getAttribute('fill')!==color) el.setAttribute('fill',color); }
+function updateMachine(){
+  const t=EXAMPLES[exKey].machine.type, ms=machineState, Y=exState.bits, R=mRefs;
+  if(t==='conveyor'){
+    R.boxes.forEach((g,i)=>{
+      const b=ms.boxes[i];
+      if(b){ g.style.display=''; g.setAttribute('transform','translate('+b.x+' 0)'); }
+      else g.style.display='none';
+    });
+    setFill(R.mSensor, exInputs.X2?'#2ee66b':'#ffb020');
+    setFill(R.mLampY1, Y.Y1?'#2ee66b':'#2a3644');
+    setTxt(R.mMotorTxt,'MOTOR Y0: '+(Y.Y0?'JALAN':'STOP')); setFill(R.mMotorTxt, Y.Y0?'#2ee66b':'#9db2c6');
+    setTxt(R.mCountTxt,'Terhitung: '+exState.counters.C0.cur+' / 5');
+  } else if(t==='motor'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 340 92)');
+    setTxt(R.mMotorTxt,'MOTOR Y0: '+(Y.Y0?'BERPUTAR':'DIAM')); setFill(R.mMotorTxt, Y.Y0?'#2ee66b':'#9db2c6');
+  } else if(t==='traffic'){
+    setFill(R.mL0, Y.Y0?'#2ee66b':'#2a3644'); if(R.mH0) R.mH0.style.display=Y.Y0?'':'none';
+    setFill(R.mL1, Y.Y1?'#ffb020':'#2a3644'); if(R.mH1) R.mH1.style.display=Y.Y1?'':'none';
+    setFill(R.mL2, Y.Y2?'#ff3b30':'#2a3644'); if(R.mH2) R.mH2.style.display=Y.Y2?'':'none';
+  } else if(t==='tank'){
+    const waterH=ms.level*1.5;
+    if(R.mWater){ R.mWater.setAttribute('y',188-waterH); R.mWater.setAttribute('height',waterH); }
+    if(R.mPipeIn) R.mPipeIn.setAttribute('stroke', Y.Y0?'#3ea6ff':'#3a4a5c');
+    if(R.mPipeOut) R.mPipeOut.setAttribute('stroke', Y.Y1?'#3ea6ff':'#3a4a5c');
+    setTxt(R.mPumpTxt,'Y0 '+(Y.Y0?'ON':'OFF')); setFill(R.mPumpTxt, Y.Y0?'#2ee66b':'#9db2c6');
+    setTxt(R.mValveTxt,'katup buang Y1 '+(Y.Y1?'BUKA':'tutup'));
+    setFill(R.mLampY2, Y.Y2?'#2ee66b':'#2a3644');
+    setTxt(R.mLevelTxt,'Level: '+Math.round(ms.level)+'%');
+  }
+}
+function renderMachine(){ buildMachine(); updateMachine(); }
 function exTick(){
   machineSensors();
   step(exState, EXAMPLES[exKey].program, exInputs);
   machineUpdate();
-  exRenderAll();
+  if(!document.hidden) exUpdateAll();
 }
 function exToggleRun(){
   exRunning=!exRunning;
@@ -597,35 +661,44 @@ function outSym(out){
 function opts(list,sel){ return list.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+d+'</option>').join(''); }
 function elPower(el){ return elPow(state,el,inputs); }
 
+let ladRefs=[];
+function updateLadderHot(){
+  for(const r of ladRefs){
+    const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
+    let hot;
+    if(t==='e') hot=elPower(program[ri].branches[bi][ei]);
+    else if(t==='w') hot= ei<0 ? program[ri].branches[bi].every(el=>elPower(el)) : elPower(program[ri].branches[bi][ei]);
+    else hot=rungCond(state,program[ri],inputs);
+    if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
+  }
+}
 function renderLadder(){
   const wrap=document.getElementById('ladder');
   if(program.length===0){
+    ladRefs=[];
     wrap.innerHTML='<p class="muted" style="margin:4px">Program kosong. Klik “+ Tambah Rung” untuk mulai.</p>';
     return;
   }
   let html='';
   program.forEach((rung,ri)=>{
-    const powered=rungCond(state,rung,inputs);
     html+='<div class="rung"><div class="rungnum">'+(ri+1)+'</div><div class="rail"></div><div class="branches">';
     rung.branches.forEach((br,bi)=>{
-      const brHot=br.every(el=>elPower(el));
-      html+='<div class="branch"><div class="wire'+(brHot?' hot':'')+'"></div>';
+      html+='<div class="branch"><div class="wire" data-lad="w:'+ri+':'+bi+':-1"></div>';
       br.forEach((el,ei)=>{
-        const hot=elPower(el);
-        html+='<div class="el'+(hot?' hot':'')+'">'
+        html+='<div class="el" data-lad="e:'+ri+':'+bi+':'+ei+'">'
           +'<div class="sym">'+symText(el)+'</div>'
           +'<select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
           +'<option value="NO"'+(el.kind==='NO'?' selected':'')+'>NO</option>'
           +'<option value="NC"'+(el.kind==='NC'?' selected':'')+'>NC</option></select> '
           +'<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(CONTACT_DEVS,el.dev)+'</select>'
           +' <button class="del" title="Hapus kontak" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
-          +'</div><div class="wire'+(hot?' hot':'')+'"></div>';
+          +'</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
       html+='</div>';
     });
-    html+='</div><div class="outbox"><div class="wire'+(powered?' hot':'')+'" style="min-width:20px"></div>';
+    html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div>';
     const o=rung.out;
-    html+='<div class="el'+(powered?' hot':'')+'"><div class="sym">'+outSym(o)+'</div>'
+    html+='<div class="el" data-lad="c:'+ri+'"><div class="sym">'+outSym(o)+'</div>'
       +'<select onchange="setOutKind('+ri+',this.value)">'
       +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
       +'</select> ';
@@ -642,6 +715,8 @@ function renderLadder(){
       +'</div>';
   });
   wrap.innerHTML=html;
+  ladRefs=[...wrap.querySelectorAll('[data-lad]')].map(n=>({n,parts:n.dataset.lad.split(':'),h:null}));
+  updateLadderHot();
 }
 function setElKind(ri,bi,ei,v){ program[ri].branches[bi][ei].kind=v; renderLadder(); }
 function setElDev(ri,bi,ei,v){ program[ri].branches[bi][ei].dev=v; renderLadder(); }
@@ -660,23 +735,26 @@ function setOutKind(ri,v){
 function setOutDev(ri,v){ program[ri].out.dev=v; renderLadder(); }
 function setOutPreset(ri,v){ program[ri].out.preset=Math.max(1,parseInt(v)||1); renderLadder(); }
 
+let inCache='', outCache='', monCache='';
 function renderInputs(){
-  document.getElementById('inputPanel').innerHTML=X_DEVS.map(d=>
+  const html=X_DEVS.map(d=>
     '<button class="xbtn'+(inputs[d]?' on':'')+'" onclick="toggleInput(\''+d+'\')">'+d+'</button>').join('');
+  if(html!==inCache){ inCache=html; document.getElementById('inputPanel').innerHTML=html; }
 }
-function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ renderLadder(); } }
+function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ updateLadderHot(); } }
 function renderOutputs(){
-  document.getElementById('outputPanel').innerHTML=Y_DEVS.map(d=>
+  const html=Y_DEVS.map(d=>
     '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+d+'</div>').join('');
+  if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
 }
 function renderMonitor(){
   let html='';
   M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+d+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
   T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
   C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
-  document.getElementById('monitor').innerHTML=html;
+  if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
 }
-function tick(){ step(state,program,inputs); renderLadder(); renderOutputs(); renderMonitor(); }
+function tick(){ step(state,program,inputs); if(!document.hidden){ updateLadderHot(); renderOutputs(); renderMonitor(); } }
 function toggleRun(){
   running=!running;
   const btn=document.getElementById('btnRun'), st=document.getElementById('runStatus');
