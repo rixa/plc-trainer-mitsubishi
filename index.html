@@ -106,6 +106,10 @@
   /* machine */
   .machine{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}
   .machine svg{width:100%;height:auto;display:block}
+  .devlist{margin:12px 0}
+  .devlist h4{margin:0 0 8px;font-size:14px;color:var(--blue)}
+  .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13.5px;line-height:1.45}
+  .devrow code{flex:none;min-width:52px;text-align:center}
   .machine canvas{display:block;width:100%}
   .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
   .ex h4{margin:0 0 6px}
@@ -277,6 +281,7 @@
   <div class="guide"><h4>🎓 Panduan Step-by-Step</h4><p id="guideText">Tekan tombol di bawah untuk mulai langkah pertama.</p><div class="toolbar"><button class="btn green" id="guideBtn" onclick="guideNext()">▶ Jalankan Langkah Ini</button><button class="btn secondary" onclick="guideReset()">↺ Ulangi Panduan</button><button class="btn secondary" onclick="exStepOnce()">⏭ +1 Scan</button><button class="btn secondary" id="btn3D" onclick="toggle3D()">🎨 Mode: 3D</button><span class="status" id="exScanInfo">Scan: 0</span></div><p class="muted" id="exEvent">Kejadian terakhir: —</p></div>
   <div class="gx"><div class="gx-title" id="gxTitle">GX Developer — Ladder</div><div class="gx-body" id="gxLadder"></div></div>
   <div class="monitor" id="exMonitor"></div>
+  <div class="devlist" id="exDevices"></div>
   <div class="note" id="exHow"></div>
 </section>
 
@@ -448,6 +453,7 @@ const EXAMPLES={
       {t:'Tekan RESET (X3) untuk mengosongkan counter. Lampu Y1 mati, siap mulai lagi.', set:{X3:true}, scans:1},
       {t:'Lepaskan RESET. Selesai! Coba sendiri pakai tombol RUN dan tombol X0/X1/X3.', set:{X3:false}, scans:1}
     ],
+    devices:[['X0','Tombol START — ditekan sebentar, konveyor mulai jalan dan mengunci sendiri (seal-in).'],['X1','Tombol STOP darurat — kontak NC, sekali tekan konveyor langsung berhenti.'],['X2','Sensor kotak (otomatis dari mesin) — tiap kotak lewat, sensor ini ON sebentar dan counter bertambah.'],['X3','Tombol RESET — mengosongkan hitungan counter ke 0.'],['Y0','Motor konveyor — ON = belt jalan, kotak bergerak.'],['Y1','Lampu selesai — nyala setelah 5 kotak terhitung.'],['C0','Counter K5 — menghitung pulsa sensor X2 sampai 5, lalu kontaknya memutus motor.']],
     machine:{type:'conveyor'}
   },
   motor:{
@@ -466,6 +472,7 @@ const EXAMPLES={
       {t:'Tekan STOP (X1). Kontak NC X1 memutus kunci, motor berhenti.', set:{X1:true}, scans:1},
       {t:'Lepaskan STOP. Motor tetap diam — harus tekan START lagi untuk jalan. Selesai!', set:{X1:false}, scans:5}
     ],
+    devices:[['X0','Tombol START — ditekan sebentar saja.'],['X1','Tombol STOP — kontak NC, memutus kunci motor.'],['Y0','Motor (kontaktor) — tetap ON walau X0 dilepas, karena kontak Y0 sendiri yang mengunci (seal-in).']],
     machine:{type:'motor'}
   },
   lalin:{
@@ -492,6 +499,7 @@ const EXAMPLES={
       {t:'Tekan STOP (X1) untuk mematikan sistem. Semua lampu padam.', set:{X1:true}, scans:1},
       {t:'Lepaskan STOP. Selesai! Coba jalankan lagi pakai tombol RUN.', set:{X1:false}, scans:1}
     ],
+    devices:[['X0','Tombol START — menyalakan sistem lampu.'],['X1','Tombol STOP — mematikan sistem.'],['M0','Relay "sistem jalan" — mengunci ON selama lampu beroperasi.'],['T0','Timer K50 (5 detik) — fase lampu hijau.'],['T1','Timer K20 (2 detik) — fase lampu kuning.'],['T2','Timer K50 (5 detik) — fase lampu merah, lalu me-reset T0 supaya siklus berputar.'],['Y0','Lampu HIJAU.'],['Y1','Lampu KUNING.'],['Y2','Lampu MERAH.']],
     machine:{type:'traffic'}
   },
   tangki:{
@@ -515,6 +523,7 @@ const EXAMPLES={
       {t:'Sekarang tekan BUANG (X3) untuk membuka katup Y1. Air mulai turun.', set:{X3:true}, scans:15},
       {t:'Lepaskan BUANG. Katup menutup, air berhenti turun. Selesai!', set:{X3:false}, scans:1}
     ],
+    devices:[['X0','Tombol ISI — mulai mengisi tangki.'],['X1','Sensor level ATAS (otomatis) — air penuh, pompa berhenti sendiri.'],['X2','Sensor level BAWAH (otomatis) — aktif saat tangki hampir kosong.'],['X3','Tombol BUANG — ditahan untuk membuka katup buang.'],['M0','Relay "mode isi" — mengunci sampai sensor atas memutusnya.'],['Y0','Pompa pengisi.'],['Y1','Katup buang — terbuka selama X3 ditahan.'],['Y2','Lampu "penuh" — nyala saat air mencapai sensor atas.']],
     machine:{type:'tank'}
   },
   stardelta:{
@@ -538,6 +547,7 @@ const EXAMPLES={
       {t:'Tekan STOP (X1). Semua kontaktor lepas, motor berhenti.', set:{X1:true}, scans:1},
       {t:'Lepaskan STOP. Selesai! Ini rangkaian wajib di tes praktik motor 3 fasa.', set:{X1:false}, scans:1}
     ],
+    devices:[['X0','Tombol START.'],['X1','Tombol STOP.'],['M0','Relay "sistem jalan" (seal-in).'],['T0','Timer K50 (5 detik) — menentukan kapan pindah dari STAR ke DELTA.'],['Y0','KM1 — kontaktor utama, ON terus selama motor jalan.'],['Y1','KM3 — kontaktor STAR, ON di 5 detik pertama (start pelan, arus kecil).'],['Y2','KM2 — kontaktor DELTA, ON setelah 5 detik (full speed).']],
     machine:{type:'stardelta'}
   },
   fwdrev:{
@@ -559,6 +569,7 @@ const EXAMPLES={
       {t:'Lepaskan STOP, lalu tekan MUNDUR (X2). Sekarang Y1 masuk dan motor berputar berlawanan (CCW).', set:{X1:false,X2:true}, scans:1},
       {t:'Lepaskan MUNDUR — motor tetap mundur. Tekan STOP (X1) untuk berhenti. Selesai!', set:{X2:false,X1:true}, scans:1}
     ],
+    devices:[['X0','Tombol MAJU (forward).'],['X1','Tombol STOP — berhenti dulu sebelum ganti arah.'],['X2','Tombol MUNDUR (reverse).'],['Y0','Kontaktor MAJU — motor berputar searah jarum jam (CW).'],['Y1','Kontaktor MUNDUR — motor berputar berlawanan (CCW). Kontak NC Y0/Y1 saling mengunci (interlock) supaya tidak ON bersamaan.']],
     machine:{type:'fwdrev'}
   },
   duamotor:{
@@ -581,6 +592,7 @@ const EXAMPLES={
       {t:'Tekan STOP (X1). Kedua motor berhenti bersamaan.', set:{X1:true}, scans:1},
       {t:'Lepaskan STOP. Selesai! Pola ini dipakai supaya beban listrik tidak melonjak saat semua motor start bersamaan.', set:{X1:false}, scans:1}
     ],
+    devices:[['X0','Tombol START.'],['X1','Tombol STOP.'],['M0','Relay "sistem jalan" (seal-in).'],['T0','Timer K30 (3 detik) — jeda sebelum motor 2 ikut jalan.'],['Y0','Motor 1 — jalan duluan, langsung saat START.'],['Y1','Motor 2 — jalan 3 detik setelah motor 1.']],
     machine:{type:'twomotor'}
   },
   kedip:{
@@ -604,6 +616,7 @@ const EXAMPLES={
       {t:'Tekan STOP (X1) untuk mematikan flasher.', set:{X1:true}, scans:1},
       {t:'Lepaskan STOP. Selesai!', set:{X1:false}, scans:1}
     ],
+    devices:[['X0','Tombol START.'],['X1','Tombol STOP.'],['M0','Relay "sistem jalan" (seal-in).'],['T0','Timer K10 (1 detik) — fase lampu NYALA.'],['T1','Timer K10 (1 detik) — fase lampu MATI, lalu me-reset T0.'],['Y0','Lampu kedip — nyala selama T0 belum selesai.']],
     machine:{type:'flasher'}
   }
 };
@@ -631,6 +644,7 @@ function loadExample(key){
   document.getElementById('exTitle').textContent=ex.title;
   document.getElementById('exDesc').innerHTML=ex.desc;
   document.getElementById('exHow').innerHTML=ex.how;
+  document.getElementById('exDevices').innerHTML='<h4>🔍 Penjelasan Device — satu-satu</h4>'+(ex.devices||[]).map(v=>'<div class="devrow"><code>'+v[0]+'</code><span>'+v[1]+'</span></div>').join('');
   document.getElementById('gxTitle').textContent='GX Developer — '+ex.title;
   document.querySelectorAll('#exPicker .btn').forEach(b=>b.classList.toggle('sel',b.dataset.ex===key));
   exRenderAll();
