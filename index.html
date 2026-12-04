@@ -165,6 +165,8 @@
     <tr><td><code>X</code></td><td>Input</td><td><code>X0, X1, X2…</code></td><td>Tombol, sensor, limit switch. Penomoran <b>oktal</b>: setelah X7 lanjut X10 (tidak ada X8/X9).</td></tr>
     <tr><td><code>Y</code></td><td>Output</td><td><code>Y0, Y1, Y2…</code></td><td>Motor (via kontaktor), lampu, solenoid. Penomoran oktal juga.</td></tr>
     <tr><td><code>M</code></td><td>Relay internal</td><td><code>M0, M1, M2…</code></td><td>“Memori” di dalam PLC — tidak terhubung ke kabel, dipakai untuk logika bantu.</td></tr>
+    <tr><td><code>M8000</code></td><td>Relay spesial</td><td><code>M8000</code></td><td><b>Selalu ON</b> selama PLC RUN. Dipakai kalau butuh kontak yang selalu nyambung.</td></tr>
+    <tr><td><code>M8013</code></td><td>Relay spesial</td><td><code>M8013</code></td><td><b>Kedip 1 detik</b> (0,5 detik ON, 0,5 detik OFF) otomatis dari PLC. Dipakai buat lampu kedip tanpa timer.</td></tr>
     <tr><td><code>T</code></td><td>Timer</td><td><code>T0, T1…</code></td><td>Penunda waktu. T0–T199 basisnya 100 ms, jadi <code>K30</code> = 3 detik.</td></tr>
     <tr><td><code>C</code></td><td>Counter</td><td><code>C0, C1…</code></td><td>Penghitung kejadian (mis. hitung produk lewat sensor).</td></tr>
     <tr><td><code>D</code></td><td>Data register</td><td><code>D0, D1…</code></td><td>Menyimpan angka (nilai analog, setpoint). Di trainer ini belum dipakai.</td></tr>
@@ -312,12 +314,14 @@ const Y_DEVS=['Y0','Y1','Y2','Y3','Y4','Y5','Y6','Y7'];
 const M_DEVS=['M0','M1','M2','M3','M4','M5','M6','M7'];
 const T_DEVS=['T0','T1','T2','T3'];
 const C_DEVS=['C0','C1','C2','C3'];
-const CONTACT_DEVS=[...X_DEVS,...Y_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
+const SP_DEVS=['M8000','M8013'];
+const CONTACT_DEVS=[...X_DEVS,...Y_DEVS,...M_DEVS,...SP_DEVS,...T_DEVS,...C_DEVS];
 const COIL_DEVS=[...Y_DEVS,...M_DEVS];
 
 function freshState(){
-  const st={bits:{},timers:{},counters:{},prev:{}};
+  const st={bits:{},timers:{},counters:{},prev:{},scan:0};
   [...Y_DEVS,...M_DEVS].forEach(d=>st.bits[d]=false);
+  st.bits.M8000=true; st.bits.M8013=false;
   T_DEVS.forEach(d=>st.timers[d]={cur:0,preset:0,done:false});
   C_DEVS.forEach(d=>st.counters[d]={cur:0,preset:0,done:false});
   return st;
@@ -335,6 +339,9 @@ function rungCond(st,rung,inputs){
   }));
 }
 function step(st,prog,inputs){
+  st.scan=(st.scan||0)+1;
+  st.bits.M8000=true;                              // relay spesial: selalu ON saat RUN
+  st.bits.M8013=((st.scan-1)%10)<5;                // relay spesial: clock 1 detik (0,5 ON / 0,5 OFF)
   const conds=prog.map(r=>rungCond(st,r,inputs));
   prog.forEach((r,i)=>{
     const cond=conds[i], out=r.out, prev=!!st.prev[i];
@@ -578,7 +585,7 @@ const EXAMPLES={
     name:'💡 Lampu Kedip (Flasher)',
     title:'Lampu Kedip / Flasher (Osilator 2 Timer)',
     desc:'Tekan <b>X0 (START)</b> → lampu <b>Y0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>X1</b> menghentikan. Dua timer (<code>T0 K10</code> + <code>T1 K10</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
-    how:'<b>Cara kerja:</b> T0 jalan saat M0 ON dan T1 belum selesai; T1 jalan saat T0 selesai, lalu T1 me-reset T0. Y0 menyala selama T0 belum selesai. Hasilnya kedip simetris: 1 detik ON, 1 detik OFF.',
+    how:'<b>Cara kerja:</b> T0 jalan saat M0 ON dan T1 belum selesai; T1 jalan saat T0 selesai, lalu T1 me-reset T0. Y0 menyala selama T0 belum selesai. Hasilnya kedip simetris: 1 detik ON, 1 detik OFF. <b>Cara lain di lapangan:</b> pakai kontak <code>M8013</code> (relay spesial kedip 1 detik) langsung ke Y0 — tanpa timer sama sekali. Coba sendiri di Mode Bebas!',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
@@ -656,6 +663,8 @@ function exRenderOutputs(){
 function exRenderMonitor(){
   let html='';
   M_DEVS.forEach(d=>{ if(exState.bits[d]) html+='<div class="mon"><b>'+d+'</b> : <span class="on">ON</span></div>'; });
+  html+='<div class="mon"><b>M8000</b> : <span class="on">ON</span></div>';
+  html+='<div class="mon"><b>M8013</b> : '+(exState.bits.M8013?'<span class="on">ON</span>':'OFF')+'</div>';
   T_DEVS.forEach(d=>{ const t=exState.timers[d]; if(t.preset>0) html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
   C_DEVS.forEach(d=>{ const c=exState.counters[d]; if(c.preset>0) html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
   const out=html||'<div class="mon">—</div>';
@@ -1076,6 +1085,8 @@ function renderOutputs(){
 function renderMonitor(){
   let html='';
   M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+d+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
+  html+='<div class="mon"><b>M8000</b> : <span class="on">ON</span></div>';
+  html+='<div class="mon"><b>M8013</b> : '+(state.bits.M8013?'<span class="on">ON</span>':'OFF')+'</div>';
   T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
   C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
   if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
