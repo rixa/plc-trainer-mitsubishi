@@ -44,6 +44,12 @@
   .status{font-weight:700}
   .status.run{color:var(--green)} .status.stop{color:var(--amber)}
   .note{background:#13202e;border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14.5px}
+  details[open] summary{margin-bottom:8px}
+  .guide{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .guide h4{margin:0 0 8px}
+  .guide p{margin:6px 0}
   /* IO */
   .io-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
   @media(max-width:760px){.io-panel{grid-template-columns:1fr}}
@@ -123,20 +129,37 @@
   <h2>📖 Belajar Dasar PLC Mitsubishi</h2>
 
   <h3>1. Apa itu PLC?</h3>
-  <p>PLC (Programmable Logic Controller) itu <b>otaknya mesin</b>. Dia membaca sinyal dari tombol &amp; sensor (<b>input</b>), memprosesnya pakai program yang kita buat, lalu menyalakan/mematikan motor, lampu, solenoid, dll (<b>output</b>).</p>
-  <p>PLC bekerja dalam <b>scan cycle</b> — satu putaran yang diulang terus-menerus, cepat banget (hitungan milidetik):</p>
+  <div class="note"><b>Intinya:</b> PLC itu otaknya mesin — dia membaca tombol &amp; sensor, lalu menyalakan atau mematikan motor/lampu sesuai program yang kita buat.</div>
   <ol>
-    <li><b>Baca semua input</b> (tombol ditekan? sensor aktif?)</li>
-    <li><b>Jalankan program</b> dari rung paling atas sampai bawah</li>
-    <li><b>Tulis output</b> (nyalakan/matikan Y)</li>
-    <li>Ulangi lagi dari langkah 1</li>
+    <li><b>Input masuk</b> — tombol ditekan? sensor aktif?</li>
+    <li><b>Program diproses</b> — PLC mengecek aturan yang kita buat.</li>
+    <li><b>Output keluar</b> — motor, lampu, solenoid dinyalakan atau dimatikan.</li>
   </ol>
-  <div class="note">Di trainer ini, 1 scan = 100 ms supaya kamu bisa <i>melihat</i> prosesnya. PLC asli jauh lebih cepat (1–10 ms per scan).</div>
+  <details><summary>🔍 Cara PLC bekerja: scan cycle (klik untuk buka)</summary>
+    <p>PLC mengulang 4 langkah ini terus-menerus, cepat banget (hitungan milidetik). Satu putaran disebut <b>1 scan</b>:</p>
+    <ol>
+      <li><b>Baca semua input</b> (tombol ditekan? sensor aktif?)</li>
+      <li><b>Jalankan program</b> dari rung paling atas sampai bawah</li>
+      <li><b>Tulis output</b> (nyalakan/matikan Y)</li>
+      <li>Ulangi lagi dari langkah 1</li>
+    </ol>
+    <p>Di trainer ini, 1 scan = 100 ms supaya kamu bisa <i>melihat</i> prosesnya. PLC asli jauh lebih cepat (1–10 ms per scan).</p>
+  </details>
 
   <h3>2. Software-nya: GX Developer &amp; GX Works</h3>
-  <p>PLC Mitsubishi diprogram pakai software <b>GX Developer</b> (versi lama, untuk seri FX) atau <b>GX Works2/3</b> (versi baru, untuk seri FX/Q/iQ-F/iQ-R). Tampilannya beda, tapi <b>bahasa ladder dan device-nya sama persis</b> — jadi skill yang kamu pelajari di sini kepakai di keduanya. Di tab <b>Contoh &amp; Simulasi</b>, ladder digambar dengan gaya GX Developer (putih, angka step di kiri, kontak biru saat ON — persis mode monitor di software aslinya).</p>
+  <div class="note"><b>Intinya:</b> GX Developer itu software versi lama, GX Works versi baru — tapi bahasa ladder dan device-nya sama persis.</div>
+  <ul>
+    <li><b>GX Developer</b> — versi lama, untuk PLC seri FX.</li>
+    <li><b>GX Works2/3</b> — versi baru, untuk seri FX/Q/iQ-F/iQ-R.</li>
+    <li>Skill ladder yang kamu pelajari di sini kepakai di keduanya.</li>
+  </ul>
+  <details><summary>🔍 Kenapa ladder di trainer ini putih &amp; biru? (klik untuk buka)</summary>
+    <p>Di tab <b>Contoh &amp; Simulasi</b>, ladder digambar dengan gaya GX Developer: latar putih, angka step di kiri, dan kontak berwarna biru saat ON. Itu persis tampilan mode monitor di software aslinya, supaya kamu terbiasa melihatnya.</p>
+  </details>
 
   <h3>3. Device Mitsubishi (alamat yang dipakai)</h3>
+  <div class="note"><b>Intinya:</b> Device itu “alamat” di dalam PLC — hurufnya menunjukkan jenisnya: X = input, Y = output, M = memori, T = timer, C = counter.</div>
+  <p>Tabel ini ringkasan semua device yang dipakai di trainer:</p>
   <table>
     <tr><th>Device</th><th>Arti</th><th>Contoh</th><th>Keterangan</th></tr>
     <tr><td><code>X</code></td><td>Input</td><td><code>X0, X1, X2…</code></td><td>Tombol, sensor, limit switch. Penomoran <b>oktal</b>: setelah X7 lanjut X10 (tidak ada X8/X9).</td></tr>
@@ -147,9 +170,19 @@
     <tr><td><code>D</code></td><td>Data register</td><td><code>D0, D1…</code></td><td>Menyimpan angka (nilai analog, setpoint). Di trainer ini belum dipakai.</td></tr>
     <tr><td><code>K</code></td><td>Konstanta desimal</td><td><code>K30</code></td><td>Angka tetap, mis. preset timer/counter.</td></tr>
   </table>
+  <p><b>Padanan alamat Omron ↔ Mitsubishi</b> — kalau kamu pernah belajar Omron yang alamatnya angka seperti <code>0.00</code>, ini terjemahannya ke Mitsubishi:</p>
+  <table>
+    <tr><th>Fungsi</th><th>Omron</th><th>Mitsubishi</th></tr>
+    <tr><td>Input pertama</td><td><code>0.00</code></td><td><code>X0</code></td></tr>
+    <tr><td>Input kedua</td><td><code>0.01</code></td><td><code>X1</code></td></tr>
+    <tr><td>Output pertama</td><td><code>100.00</code></td><td><code>Y0</code></td></tr>
+    <tr><td>Relay internal</td><td><code>200.00</code></td><td><code>M0</code></td></tr>
+  </table>
+  <div class="note">⚠️ <b>Penomoran Mitsubishi itu oktal:</b> setelah X7 langsung lanjut X10 — tidak ada X8 dan X9. Berlaku juga untuk Y. Ini sering bikin bingung pemula!</div>
 
   <h3>4. Simbol-Simbol Ladder</h3>
-  <p>Ladder dibaca seperti rangkaian listrik: arus mengalir dari <b>rel kiri</b> ke <b>rel kanan</b> melewati kontak-kontak, lalu menghidupkan coil di ujung kanan. Satu baris horizontal disebut <b>rung</b>.</p>
+  <div class="note"><b>Intinya:</b> Ladder itu gambar rangkaian listrik — arus mengalir dari rel kiri ke rel kanan melewati kontak-kontak, lalu menghidupkan coil di ujung kanan. Satu baris horizontal disebut <b>rung</b>.</div>
+  <p>Kenali 10 simbol dasar ini — semua rangkaian di tab Contoh hanya memakai simbol-simbol ini:</p>
   <div class="cards">
     <div class="card">
       <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="38" y2="20" stroke="#111" stroke-width="2"/><line x1="72" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><line x1="42" y1="8" x2="42" y2="32" stroke="#111" stroke-width="3"/><line x1="68" y1="8" x2="68" y2="32" stroke="#111" stroke-width="3"/></svg></div>
@@ -204,13 +237,17 @@
   </div>
 
   <h3>5. Cara Membaca Ladder</h3>
+  <div class="note"><b>Intinya:</b> Baca dari kiri ke kanan, atas ke bawah — kalau ada jalur utuh sampai coil di kanan, coil-nya ON.</div>
   <ol>
     <li>Lihat dari <b>rel kiri</b>: arus mengalir ke kanan.</li>
     <li>Kontak NO tertutup kalau device-nya ON; kontak NC tertutup kalau device-nya OFF.</li>
     <li>Kalau ada jalur utuh sampai coil di kanan → coil ON. Kalau semua jalur putus → coil OFF.</li>
     <li>Rung dibaca <b>atas ke bawah</b>, diulang tiap scan. Jadi urutan rung itu penting!</li>
   </ol>
-  <div class="note">Sudah paham simbolnya? Lanjut ke tab <b>🏭 Contoh &amp; Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, dan tangki air yang mesinnya bergerak beneran.</div>
+  <details><summary>🔍 Contoh membaca satu rung (klik untuk buka)</summary>
+    <p>Misalnya rung berisi: kontak NO <code>X0</code> seri dengan kontak NC <code>X1</code>, lalu coil <code>Y0</code>. Artinya: Y0 nyala hanya kalau X0 ditekan <b>dan</b> X1 tidak ditekan. Kalau X1 ditekan, kontak NC-nya membuka, jalur putus, Y0 mati. Buktikan sendiri di tab Contoh pada rangkaian Motor Start-Stop!</p>
+  </details>
+  <div class="note">Sudah paham simbolnya? Lanjut ke tab <b>🏭 Contoh &amp; Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Pakai tombol <b>Panduan Step-by-Step</b> di sana kalau mau dipandu langkah demi langkah.</div>
 </section>
 <!-- ============ CONTOH & SIMULASI ============ -->
 <section id="tab-contoh" class="tab">
@@ -233,6 +270,7 @@
   </div>
 
   <div class="machine" id="machine"></div>
+  <div class="guide"><h4>🎓 Panduan Step-by-Step</h4><p id="guideText">Tekan tombol di bawah untuk mulai langkah pertama.</p><div class="toolbar"><button class="btn green" id="guideBtn" onclick="guideNext()">▶ Jalankan Langkah Ini</button><button class="btn secondary" onclick="guideReset()">↺ Ulangi Panduan</button><button class="btn secondary" onclick="exStepOnce()">⏭ +1 Scan</button><span class="status" id="exScanInfo">Scan: 0</span></div><p class="muted" id="exEvent">Kejadian terakhir: —</p></div>
   <div class="gx"><div class="gx-title" id="gxTitle">GX Developer — Ladder</div><div class="gx-body" id="gxLadder"></div></div>
   <div class="monitor" id="exMonitor"></div>
   <div class="note" id="exHow"></div>
@@ -393,6 +431,14 @@ const EXAMPLES={
       {branches:[[{kind:'NO',dev:'C0'}]], out:{kind:'OUT',dev:'Y1',preset:30}},
       {branches:[[{kind:'NO',dev:'X3'}]], out:{kind:'RST',dev:'C0',preset:30}}
     ],
+    guide:[
+      {t:'Tekan tombol START (X0). Konveyor Y0 mulai jalan dan kotak-kotak mulai bergerak.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START (X0 OFF). Konveyor tetap jalan — ini namanya seal-in: kontak Y0 mengunci dirinya sendiri.', set:{X0:false}, scans:10},
+      {t:'Amati sensor X2: tiap kotak yang lewat dihitung counter C0. Kita jalankan sampai beberapa kotak terhitung.', set:{}, scans:80},
+      {t:'Tunggu sampai 5 kotak terhitung. Konveyor berhenti sendiri (kontak NC C0 memutus) dan lampu Y1 nyala.', set:{}, scans:120},
+      {t:'Tekan RESET (X3) untuk mengosongkan counter. Lampu Y1 mati, siap mulai lagi.', set:{X3:true}, scans:1},
+      {t:'Lepaskan RESET. Selesai! Coba sendiri pakai tombol RUN dan tombol X0/X1/X3.', set:{X3:false}, scans:1}
+    ],
     machine:{type:'conveyor'}
   },
   motor:{
@@ -404,6 +450,12 @@ const EXAMPLES={
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
+    ],
+    guide:[
+      {t:'Tekan START (X0) sebentar. Motor Y0 langsung berputar.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START. Motor tetap berputar karena kontak Y0 mengunci rangkaian (seal-in).', set:{X0:false}, scans:15},
+      {t:'Tekan STOP (X1). Kontak NC X1 memutus kunci, motor berhenti.', set:{X1:true}, scans:1},
+      {t:'Lepaskan STOP. Motor tetap diam — harus tekan START lagi untuk jalan. Selesai!', set:{X1:false}, scans:5}
     ],
     machine:{type:'motor'}
   },
@@ -423,6 +475,14 @@ const EXAMPLES={
       {branches:[[{kind:'NO',dev:'T0'},{kind:'NC',dev:'T1'}]], out:{kind:'OUT',dev:'Y1',preset:30}},
       {branches:[[{kind:'NO',dev:'T1'}]], out:{kind:'OUT',dev:'Y2',preset:30}}
     ],
+    guide:[
+      {t:'Tekan START (X0). Relay M0 mengunci dan lampu HIJAU (Y0) nyala. Timer T0 mulai menghitung 5 detik.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START — sistem tetap jalan. Kita tunggu fase hijau selesai (T0 K50 = 5 detik).', set:{X0:false}, scans:55},
+      {t:'Sekarang lampu KUNING (Y1) nyala selama 2 detik (T1 K20). Tunggu sampai selesai…', set:{}, scans:25},
+      {t:'Lampu MERAH (Y2) nyala 5 detik (T2 K50). Setelah itu siklus berputar lagi ke hijau.', set:{}, scans:55},
+      {t:'Tekan STOP (X1) untuk mematikan sistem. Semua lampu padam.', set:{X1:true}, scans:1},
+      {t:'Lepaskan STOP. Selesai! Coba jalankan lagi pakai tombol RUN.', set:{X1:false}, scans:1}
+    ],
     machine:{type:'traffic'}
   },
   tangki:{
@@ -439,7 +499,103 @@ const EXAMPLES={
       {branches:[[{kind:'NO',dev:'X1'}]], out:{kind:'OUT',dev:'Y2',preset:30}},
       {branches:[[{kind:'NO',dev:'X3'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
     ],
+    guide:[
+      {t:'Tekan ISI (X0). Relay M0 mengunci, pompa Y0 menyala, air mulai naik.', set:{X0:true}, scans:1},
+      {t:'Lepaskan X0. Pompa tetap jalan (seal-in M0) dan level air terus naik.', set:{X0:false}, scans:20},
+      {t:'Tunggu sampai air mencapai sensor level atas X1 (88%). Pompa berhenti sendiri dan lampu Y2 nyala.', set:{}, scans:40},
+      {t:'Sekarang tekan BUANG (X3) untuk membuka katup Y1. Air mulai turun.', set:{X3:true}, scans:15},
+      {t:'Lepaskan BUANG. Katup menutup, air berhenti turun. Selesai!', set:{X3:false}, scans:1}
+    ],
     machine:{type:'tank'}
+  },
+  stardelta:{
+    name:'⭐ Star-Delta Starter',
+    title:'Star-Delta Starter (Motor 3 Fasa)',
+    desc:'Tekan <b>X0 (START)</b> → motor start pelan dengan sambungan <b>STAR</b> (Y0 KM1 utama + Y1 KM3 star). Setelah 5 detik (timer <code>T0 K50</code>), sambungan pindah ke <b>DELTA</b> (Y2 KM2) dan motor full speed. <b>X1</b> = STOP. Ini rangkaian <b>wajib</b> di tes praktik motor 3 fasa, dipakai di pompa &amp; kompresor besar.',
+    how:'<b>Cara kerja:</b> M0 = relay sistem jalan (seal-in). Y0 (KM1 utama) mengikuti M0. Y1 (KM3 star) aktif selama T0 belum selesai; Y2 (KM2 delta) aktif setelah T0 selesai. Sambungan star membuat arus start kecil (±1/3), delta memberi torsi penuh.',
+    sensors:[],
+    inputLabels:{X0:'START',X1:'STOP'},
+    program:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'T',dev:'T0',preset:50}},
+      {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'},{kind:'NC',dev:'T0'}]], out:{kind:'OUT',dev:'Y1',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'},{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y2',preset:30}}
+    ],
+    guide:[
+      {t:'Tekan START (X0). Kontaktor utama KM1 (Y0) dan KM3 STAR (Y1) masuk — motor start pelan dengan sambungan bintang.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START. Sistem tetap jalan (seal-in M0), timer T0 menghitung masa star 5 detik.', set:{X0:false}, scans:20},
+      {t:'Tunggu sampai T0 selesai (5 detik). KM3 STAR lepas, KM2 DELTA (Y2) masuk — motor sekarang full speed!', set:{}, scans:40},
+      {t:'Tekan STOP (X1). Semua kontaktor lepas, motor berhenti.', set:{X1:true}, scans:1},
+      {t:'Lepaskan STOP. Selesai! Ini rangkaian wajib di tes praktik motor 3 fasa.', set:{X1:false}, scans:1}
+    ],
+    machine:{type:'stardelta'}
+  },
+  fwdrev:{
+    name:'↔️ Motor Forward-Reverse',
+    title:'Motor Forward–Reverse (Dua Arah + Interlock)',
+    desc:'<b>X0 (MAJU)</b> memutar motor searah jarum jam (Y0), <b>X2 (MUNDUR)</b> memutar berlawanan (Y1). Keduanya <b>tidak bisa nyala bersamaan</b> (interlock) — harus STOP (<b>X1</b>) dulu sebelum ganti arah. Rangkaian klasik untuk conveyor dua arah, crane, dan pintu otomatis.',
+    how:'<b>Cara kerja:</b> tiap rung punya kontak NC dari output lawannya (rung Y0 ada NC Y1, rung Y1 ada NC Y0). Selama satu arah jalan, arah lain terkunci. Ini pengaman wajib supaya tidak terjadi hubung singkat antar fasa.',
+    sensors:[],
+    inputLabels:{X0:'MAJU',X1:'STOP',X2:'MUNDUR'},
+    program:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y1'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
+      {branches:[[{kind:'NO',dev:'X2'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y0'}],[{kind:'NO',dev:'Y1'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
+    ],
+    guide:[
+      {t:'Tekan MAJU (X0). Kontaktor Y0 masuk, motor berputar searah jarum jam (CW).', set:{X0:true}, scans:1},
+      {t:'Lepaskan MAJU. Motor tetap berputar (seal-in Y0).', set:{X0:false}, scans:15},
+      {t:'Coba tekan MUNDUR (X2) saat motor masih maju — tidak akan bisa! Kontak NC Y0 menguncinya (interlock).', set:{X2:true}, scans:5},
+      {t:'Tekan STOP (X1) dulu untuk menghentikan motor, dan lepaskan MUNDUR.', set:{X1:true,X2:false}, scans:1},
+      {t:'Lepaskan STOP, lalu tekan MUNDUR (X2). Sekarang Y1 masuk dan motor berputar berlawanan (CCW).', set:{X1:false,X2:true}, scans:1},
+      {t:'Lepaskan MUNDUR — motor tetap mundur. Tekan STOP (X1) untuk berhenti. Selesai!', set:{X2:false,X1:true}, scans:1}
+    ],
+    machine:{type:'fwdrev'}
+  },
+  duamotor:{
+    name:'⚙️⚙️ Dua Motor Berurutan',
+    title:'Dua Motor Start Berurutan (Sequential Start)',
+    desc:'Tekan <b>X0 (START)</b> → Motor 1 (<b>Y0</b>) jalan duluan. Setelah 3 detik (timer <code>T0 K30</code>), Motor 2 (<b>Y1</b>) menyusul. <b>X1</b> menghentikan keduanya. Pola start berurutan ini klasik di industri supaya arus start tidak melonjak bersamaan.',
+    how:'<b>Cara kerja:</b> M0 = relay sistem (seal-in). Y0 langsung mengikuti M0. T0 menghitung sejak M0 ON; Y1 hanya boleh ON kalau M0 ON <i>dan</i> T0 sudah selesai.',
+    sensors:[],
+    inputLabels:{X0:'START',X1:'STOP'},
+    program:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'T',dev:'T0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'},{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
+    ],
+    guide:[
+      {t:'Tekan START (X0). Motor 1 (Y0) langsung jalan, timer T0 mulai menghitung 3 detik.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START. Motor 1 tetap jalan, Motor 2 masih menunggu timer.', set:{X0:false}, scans:15},
+      {t:'Tunggu sampai T0 selesai (3 detik). Motor 2 (Y1) sekarang ikut jalan.', set:{}, scans:25},
+      {t:'Tekan STOP (X1). Kedua motor berhenti bersamaan.', set:{X1:true}, scans:1},
+      {t:'Lepaskan STOP. Selesai! Pola ini dipakai supaya beban listrik tidak melonjak saat semua motor start bersamaan.', set:{X1:false}, scans:1}
+    ],
+    machine:{type:'twomotor'}
+  },
+  kedip:{
+    name:'💡 Lampu Kedip (Flasher)',
+    title:'Lampu Kedip / Flasher (Osilator 2 Timer)',
+    desc:'Tekan <b>X0 (START)</b> → lampu <b>Y0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>X1</b> menghentikan. Dua timer (<code>T0 K10</code> + <code>T1 K10</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
+    how:'<b>Cara kerja:</b> T0 jalan saat M0 ON dan T1 belum selesai; T1 jalan saat T0 selesai, lalu T1 me-reset T0. Y0 menyala selama T0 belum selesai. Hasilnya kedip simetris: 1 detik ON, 1 detik OFF.',
+    sensors:[],
+    inputLabels:{X0:'START',X1:'STOP'},
+    program:[
+      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
+      {branches:[[{kind:'NO',dev:'M0'},{kind:'NC',dev:'T1'}]], out:{kind:'T',dev:'T0',preset:10}},
+      {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'T',dev:'T1',preset:10}},
+      {branches:[[{kind:'NO',dev:'M0'},{kind:'NC',dev:'T0'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
+    ],
+    guide:[
+      {t:'Tekan START (X0). Relay M0 mengunci dan lampu Y0 mulai menyala.', set:{X0:true}, scans:1},
+      {t:'Lepaskan START. Lampu tetap menyala… tapi timer T0 sedang menghitung 1 detik.', set:{X0:false}, scans:12},
+      {t:'T0 selesai → lampu MATI, dan T1 mulai menghitung 1 detik masa mati.', set:{}, scans:12},
+      {t:'T1 selesai → T0 reset, lampu menyala lagi. Begitu terus bergantian: inilah flasher!', set:{}, scans:25},
+      {t:'Tekan STOP (X1) untuk mematikan flasher.', set:{X1:true}, scans:1},
+      {t:'Lepaskan STOP. Selesai!', set:{X1:false}, scans:1}
+    ],
+    machine:{type:'flasher'}
   }
 };
 
@@ -450,6 +606,10 @@ function freshMachine(type){
   if(type==='conveyor') return {boxes:[], spawn:0, count:0};
   if(type==='motor') return {angle:0};
   if(type==='tank') return {level:15};
+  if(type==='stardelta') return {angle:0};
+  if(type==='fwdrev') return {angle:0};
+  if(type==='twomotor') return {a1:0,a2:0};
+  if(type==='flasher') return {};
   return {};
 }
 function loadExample(key){
@@ -458,12 +618,14 @@ function loadExample(key){
   exState=freshState();
   X_DEVS.forEach(d=>exInputs[d]=false);
   machineState=freshMachine(ex.machine.type);
+  exScanCount=0; exLastEvent='—'; guideIdx=0;
   document.getElementById('exTitle').textContent=ex.title;
   document.getElementById('exDesc').innerHTML=ex.desc;
   document.getElementById('exHow').innerHTML=ex.how;
   document.getElementById('gxTitle').textContent='GX Developer — '+ex.title;
   document.querySelectorAll('#exPicker .btn').forEach(b=>b.classList.toggle('sel',b.dataset.ex===key));
   exRenderAll();
+  guideRender();
 }
 function exToggleInput(d){
   if(EXAMPLES[exKey].sensors.includes(d)) return;
@@ -501,7 +663,11 @@ function exRenderMonitor(){
 }
 function exRenderLadder(){ updateGX(EXAMPLES[exKey].program, exState, exInputs); }
 function exRenderAll(){ exBuildPanels(); buildGX(EXAMPLES[exKey].program,'gxLadder'); buildMachine(); exUpdateAll(); }
-function exUpdateAll(){ exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); updateMachine(); }
+function exUpdateAll(){
+  exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); updateMachine();
+  setTxt(document.getElementById('exScanInfo'),'Scan: '+exScanCount);
+  setTxt(document.getElementById('exEvent'),'Kejadian terakhir: '+exLastEvent);
+}
 
 function machineSensors(){
   const ex=EXAMPLES[exKey], t=ex.machine.type;
@@ -527,6 +693,14 @@ function machineUpdate(){
   } else if(t==='tank'){
     if(Y.Y0) ms.level=Math.min(100,ms.level+1.6);
     if(Y.Y1) ms.level=Math.max(0,ms.level-2.4);
+  } else if(t==='stardelta'){
+    if(Y.Y0) ms.angle=(ms.angle+24)%360;
+  } else if(t==='fwdrev'){
+    if(Y.Y0) ms.angle=(ms.angle+24)%360;
+    if(Y.Y1) ms.angle=(ms.angle-24+360)%360;
+  } else if(t==='twomotor'){
+    if(Y.Y0) ms.a1=(ms.a1+24)%360;
+    if(Y.Y1) ms.a2=(ms.a2+24)%360;
   }
 }
 let mRefs={};
@@ -535,9 +709,17 @@ function buildMachine(){
   let svg='';
   if(t==='conveyor'){
     let boxes='';
-    for(let i=0;i<10;i++) boxes+='<g class="mbox" style="display:none"><rect x="0" y="58" width="34" height="30" rx="3" fill="#c98a3d" stroke="#7a4d16" stroke-width="2"/><line x1="0" y1="73" x2="34" y2="73" stroke="#7a4d16" stroke-width="2"/></g>';
-    svg='<svg viewBox="0 0 680 150">'
-      +'<rect x="10" y="88" width="660" height="14" fill="#3a4a5c"/><rect x="10" y="88" width="660" height="4" fill="#5b7186"/>'
+    for(let i=0;i<10;i++) boxes+='<g class="mbox" style="display:none">'
+      +'<polygon points="0,66 26,66 26,88 0,88" fill="#c98a3d" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<polygon points="0,66 8,57 34,57 26,66" fill="#e8b26a" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<polygon points="26,66 34,57 34,79 26,88" fill="#9c6524" stroke="#7a4d16" stroke-width="1.5"/>'
+      +'<line x1="0" y1="77" x2="26" y2="77" stroke="#7a4d16" stroke-width="1.5"/></g>';
+    svg='<svg viewBox="0 0 680 150"><defs>'
+      +'<linearGradient id="gBelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7186"/><stop offset="1" stop-color="#2c3a49"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="144" rx="320" ry="6" fill="url(#gShadow)"/>'
+      +'<rect x="10" y="88" width="660" height="14" fill="url(#gBelt)"/><rect x="10" y="88" width="660" height="4" fill="#7d97ad"/>'
       +[40,140,240,340,440,540,640].map(x=>'<circle cx="'+x+'" cy="109" r="7" fill="#22303f" stroke="#5b7186" stroke-width="2"/>').join('')
       +'<rect x="20" y="116" width="10" height="26" fill="#3a4a5c"/><rect x="650" y="116" width="10" height="26" fill="#3a4a5c"/>'
       +boxes
@@ -549,39 +731,115 @@ function buildMachine(){
       +'<text id="mCountTxt" x="660" y="140" fill="#e8eef4" font-size="13" text-anchor="end">Terhitung: 0 / 5</text>'
       +'</svg>';
   } else if(t==='motor'){
-    svg='<svg viewBox="0 0 680 190">'
-      +'<circle cx="340" cy="92" r="62" fill="#22303f" stroke="#5b7186" stroke-width="3"/>'
-      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="#3ea6ff"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="#3ea6ff"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="#3ea6ff"/></g>'
+    svg='<svg viewBox="0 0 680 190"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="172" rx="110" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="340" cy="92" r="62" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
       +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
       +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
       +'<text id="mMotorTxt" x="340" y="184" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">MOTOR Y0: DIAM</text>'
       +'</svg>';
   } else if(t==='traffic'){
     const lamp=(id,y,color,label)=>'<circle id="mH'+id+'" cx="340" cy="'+y+'" r="34" fill="none" stroke="'+color+'" stroke-width="2" opacity="0.5" style="display:none"/><circle id="mL'+id+'" cx="340" cy="'+y+'" r="26" fill="#2a3644" stroke="#5b7186" stroke-width="3"/><text x="385" y="'+(y+5)+'" fill="#e8eef4" font-size="13">'+label+'</text>';
-    svg='<svg viewBox="0 0 680 250">'
-      +'<rect x="305" y="8" width="70" height="196" rx="12" fill="#141c26" stroke="#5b7186" stroke-width="3"/>'
+    svg='<svg viewBox="0 0 680 250"><defs>'
+      +'<linearGradient id="gBox" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26364a"/><stop offset="0.5" stop-color="#141c26"/><stop offset="1" stop-color="#0d141d"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="246" rx="80" ry="5" fill="url(#gShadow)"/>'
+      +'<rect x="305" y="8" width="70" height="196" rx="12" fill="url(#gBox)" stroke="#5b7186" stroke-width="3"/>'
       +lamp('2',42,'#ff3b30','Y2 MERAH')
       +lamp('1',106,'#ffb020','Y1 KUNING')
       +lamp('0',170,'#2ee66b','Y0 HIJAU')
       +'<rect x="332" y="204" width="16" height="40" fill="#3a4a5c"/>'
       +'</svg>';
   } else if(t==='tank'){
-    svg='<svg viewBox="0 0 680 230">'
-      +'<rect x="250" y="30" width="180" height="160" fill="none" stroke="#5b7186" stroke-width="3"/>'
-      +'<rect id="mWater" x="252" y="166" width="176" height="22" fill="#3ea6ff" opacity="0.75"/>'
+    svg='<svg viewBox="0 0 680 230"><defs>'
+      +'<linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gPump" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="200" rx="120" ry="7" fill="url(#gShadow)"/>'
+      +'<rect x="250" y="30" width="180" height="160" fill="#16222f" stroke="#5b7186" stroke-width="3"/>'
+      +'<rect id="mWater" x="252" y="166" width="176" height="22" fill="url(#gWater)" opacity="0.85"/>'
       +'<line x1="250" y1="56" x2="430" y2="56" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="60" fill="#ffb020" font-size="12">X1 level atas</text>'
       +'<line x1="250" y1="170" x2="430" y2="170" stroke="#ffb020" stroke-width="2" stroke-dasharray="5,4"/><text x="438" y="174" fill="#ffb020" font-size="12">X2 level bawah</text>'
-      +'<path id="mPipeIn" d="M120 60 L250 60" stroke="#3a4a5c" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="#22303f" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
+      +'<path id="mPipeIn" d="M120 60 L250 60" stroke="#3a4a5c" stroke-width="7"/><circle cx="95" cy="60" r="24" fill="url(#gPump)" stroke="#5b7186" stroke-width="3"/><text x="95" y="65" fill="#e8eef4" font-size="12" text-anchor="middle">POMPA</text>'
       +'<text id="mPumpTxt" x="95" y="102" fill="#9db2c6" font-size="12" text-anchor="middle">Y0 OFF</text>'
       +'<path id="mPipeOut" d="M340 190 L340 216 L560 216" stroke="#3a4a5c" stroke-width="7" fill="none"/><text id="mValveTxt" x="470" y="208" fill="#e8eef4" font-size="12">katup buang Y1 tutup</text>'
       +'<circle id="mLampY2" cx="580" cy="60" r="11" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="580" y="86" fill="#e8eef4" font-size="11" text-anchor="middle">Y2 penuh</text>'
       +'<text id="mLevelTxt" x="340" y="226" fill="#e8eef4" font-size="13" text-anchor="middle">Level: 15%</text>'
       +'</svg>';
+  } else if(t==='stardelta'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="200" cy="168" rx="95" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="200" cy="95" r="58" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M200 95 L200 45 A50 50 0 0 1 243 70 Z" fill="url(#gBlade)"/><path d="M200 95 L243 120 A50 50 0 0 1 200 145 Z" fill="url(#gBlade)"/><path d="M200 95 L157 120 A50 50 0 0 1 157 70 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="200" cy="95" r="11" fill="#5b7186"/>'
+      +'<rect x="155" y="155" width="90" height="9" fill="#3a4a5c"/>'
+      +'<text x="200" y="182" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 3 FASA</text>'
+      +'<circle id="mLampY0" cx="420" cy="55" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="59" fill="#e8eef4" font-size="12">Y0 · KM1 UTAMA</text>'
+      +'<circle id="mLampY1" cx="420" cy="95" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="99" fill="#e8eef4" font-size="12">Y1 · KM3 STAR (Y)</text>'
+      +'<circle id="mLampY2" cx="420" cy="135" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="442" y="139" fill="#e8eef4" font-size="12">Y2 · KM2 DELTA (Δ)</text>'
+      +'<text id="mModeTxt" x="340" y="205" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">MATI</text>'
+      +'</svg>';
+  } else if(t==='fwdrev'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="168" rx="110" ry="8" fill="url(#gShadow)"/>'
+      +'<circle cx="340" cy="92" r="62" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="mFan"><path d="M340 92 L340 38 A54 54 0 0 1 387 65 Z" fill="url(#gBlade)"/><path d="M340 92 L387 119 A54 54 0 0 1 340 146 Z" fill="url(#gBlade)"/><path d="M340 92 L293 119 A54 54 0 0 1 293 65 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="340" cy="92" r="12" fill="#5b7186"/>'
+      +'<rect x="290" y="156" width="100" height="10" fill="#3a4a5c"/>'
+      +'<circle id="mLampY0" cx="90" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="90" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">Y0 MAJU</text>'
+      +'<circle id="mLampY1" cx="590" cy="80" r="13" fill="#2a3644" stroke="#5b7186" stroke-width="2"/><text x="590" y="112" fill="#e8eef4" font-size="12" text-anchor="middle">Y1 MUNDUR</text>'
+      +'<text id="mDirTxt" x="340" y="200" fill="#9db2c6" font-size="16" font-weight="bold" text-anchor="middle">DIAM</text>'
+      +'</svg>';
+  } else if(t==='twomotor'){
+    const fan=(id,cx)=>'<circle cx="'+cx+'" cy="90" r="52" fill="url(#gMotor)" stroke="#5b7186" stroke-width="3"/>'
+      +'<g id="'+id+'"><path d="M'+cx+' 90 L'+cx+' 46 A44 44 0 0 1 '+(cx+38)+' 68 Z" fill="url(#gBlade)"/><path d="M'+cx+' 90 L'+(cx+38)+' 112 A44 44 0 0 1 '+cx+' 134 Z" fill="url(#gBlade)"/><path d="M'+cx+' 90 L'+(cx-38)+' 112 A44 44 0 0 1 '+(cx-38)+' 68 Z" fill="url(#gBlade)"/></g>'
+      +'<circle cx="'+cx+'" cy="90" r="10" fill="#5b7186"/>';
+    svg='<svg viewBox="0 0 680 205"><defs>'
+      +'<radialGradient id="gMotor" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#3d5875"/><stop offset="1" stop-color="#1b2836"/></radialGradient>'
+      +'<linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7fd4"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="190" cy="152" rx="85" ry="7" fill="url(#gShadow)"/><ellipse cx="490" cy="152" rx="85" ry="7" fill="url(#gShadow)"/>'
+      +fan('mFan1',190)+fan('mFan2',490)
+      +'<rect x="150" y="144" width="80" height="8" fill="#3a4a5c"/><rect x="450" y="144" width="80" height="8" fill="#3a4a5c"/>'
+      +'<text x="190" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 1 (Y0)</text>'
+      +'<text x="490" y="172" fill="#e8eef4" font-size="12" text-anchor="middle">MOTOR 2 (Y1)</text>'
+      +'<text id="mTimerTxt" x="340" y="198" fill="#9db2c6" font-size="14" font-weight="bold" text-anchor="middle">T0: —</text>'
+      +'</svg>';
+  } else if(t==='flasher'){
+    svg='<svg viewBox="0 0 680 215"><defs>'
+      +'<linearGradient id="gPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b7186"/><stop offset="0.5" stop-color="#2c3a49"/><stop offset="1" stop-color="#5b7186"/></linearGradient>'
+      +'<radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+      +'</defs>'
+      +'<ellipse cx="340" cy="196" rx="90" ry="7" fill="url(#gShadow)"/>'
+      +'<rect x="332" y="120" width="16" height="70" fill="url(#gPole)"/>'
+      +'<rect x="300" y="188" width="80" height="8" rx="3" fill="#3a4a5c"/>'
+      +'<rect x="312" y="108" width="56" height="14" rx="3" fill="#22303f" stroke="#5b7186" stroke-width="2"/>'
+      +'<circle id="mBeaconHalo" cx="340" cy="72" r="52" fill="none" stroke="#ffb020" stroke-width="3" opacity="0.55" style="display:none"/>'
+      +'<circle id="mBeacon" cx="340" cy="72" r="38" fill="#2a3644" stroke="#5b7186" stroke-width="3"/>'
+      +'<ellipse cx="326" cy="58" rx="12" ry="7" fill="#ffffff" opacity="0.25"/>'
+      +'<text id="mLampTxt" x="340" y="210" fill="#9db2c6" font-size="15" font-weight="bold" text-anchor="middle">LAMPU MATI</text>'
+      +'</svg>';
   }
   const box=document.getElementById('machine');
   box.innerHTML=svg;
   mRefs={};
-  ['mSensor','mLampY1','mMotorTxt','mCountTxt','mFan','mL0','mL1','mL2','mH0','mH1','mH2','mWater','mPipeIn','mPipeOut','mPumpTxt','mValveTxt','mLampY2','mLevelTxt'].forEach(id=>{
+  ['mSensor','mLampY1','mMotorTxt','mCountTxt','mFan','mL0','mL1','mL2','mH0','mH1','mH2','mWater','mPipeIn','mPipeOut','mPumpTxt','mValveTxt','mLampY2','mLevelTxt','mLampY0','mModeTxt','mDirTxt','mFan1','mFan2','mTimerTxt','mBeacon','mBeaconHalo','mLampTxt'].forEach(id=>{
     const n=document.getElementById(id); if(n) mRefs[id]=n;
   });
   mRefs.boxes=[...box.querySelectorAll('.mbox')];
@@ -616,13 +874,34 @@ function updateMachine(){
     setTxt(R.mValveTxt,'katup buang Y1 '+(Y.Y1?'BUKA':'tutup'));
     setFill(R.mLampY2, Y.Y2?'#2ee66b':'#2a3644');
     setTxt(R.mLevelTxt,'Level: '+Math.round(ms.level)+'%');
+  } else if(t==='stardelta'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 200 95)');
+    setFill(R.mLampY0, Y.Y0?'#2ee66b':'#2a3644');
+    setFill(R.mLampY1, Y.Y1?'#ffb020':'#2a3644');
+    setFill(R.mLampY2, Y.Y2?'#2ee66b':'#2a3644');
+    setTxt(R.mModeTxt, Y.Y2?'DELTA (Δ) — full speed':(Y.Y1?'STAR (Y) — start pelan':'MATI'));
+    setFill(R.mModeTxt, Y.Y2?'#2ee66b':(Y.Y1?'#ffb020':'#9db2c6'));
+  } else if(t==='fwdrev'){
+    if(R.mFan) R.mFan.setAttribute('transform','rotate('+ms.angle+' 340 92)');
+    setFill(R.mLampY0, Y.Y0?'#2ee66b':'#2a3644');
+    setFill(R.mLampY1, Y.Y1?'#ffb020':'#2a3644');
+    setTxt(R.mDirTxt, Y.Y0?'MAJU (CW)':(Y.Y1?'MUNDUR (CCW)':'DIAM'));
+    setFill(R.mDirTxt, Y.Y0?'#2ee66b':(Y.Y1?'#ffb020':'#9db2c6'));
+  } else if(t==='twomotor'){
+    if(R.mFan1) R.mFan1.setAttribute('transform','rotate('+ms.a1+' 190 90)');
+    if(R.mFan2) R.mFan2.setAttribute('transform','rotate('+ms.a2+' 490 90)');
+    setTxt(R.mTimerTxt, exState.bits.M0? ('T0: '+exState.timers.T0.cur+'/K'+exState.timers.T0.preset+(exState.timers.T0.done?' — Motor 2 boleh jalan!':'')) : 'T0: —');
+    setFill(R.mTimerTxt, exState.timers.T0.done?'#2ee66b':'#9db2c6');
+  } else if(t==='flasher'){
+    setFill(R.mBeacon, Y.Y0?'#ffb020':'#2a3644');
+    if(R.mBeaconHalo) R.mBeaconHalo.style.display=Y.Y0?'':'none';
+    setTxt(R.mLampTxt, Y.Y0?'LAMPU NYALA':'LAMPU MATI');
+    setFill(R.mLampTxt, Y.Y0?'#ffb020':'#9db2c6');
   }
 }
 function renderMachine(){ buildMachine(); updateMachine(); }
 function exTick(){
-  machineSensors();
-  step(exState, EXAMPLES[exKey].program, exInputs);
-  machineUpdate();
+  exOneScan();
   if(!document.hidden) exUpdateAll();
 }
 function exToggleRun(){
@@ -635,8 +914,55 @@ function exReset(){
   exState=freshState();
   X_DEVS.forEach(d=>exInputs[d]=false);
   machineState=freshMachine(EXAMPLES[exKey].machine.type);
+  exScanCount=0; exLastEvent='—'; guideIdx=0;
   exRenderAll();
+  guideRender();
 }
+/* ================= PANDUAN STEP-BY-STEP ================= */
+let guideIdx=0, exScanCount=0, exLastEvent='—';
+function exSnapshot(){
+  const bits={}, tDone={}, cDone={}, cCur={};
+  [...Y_DEVS,...M_DEVS].forEach(d=>bits[d]=!!exState.bits[d]);
+  T_DEVS.forEach(d=>tDone[d]=exState.timers[d].done);
+  C_DEVS.forEach(d=>{ cDone[d]=exState.counters[d].done; cCur[d]=exState.counters[d].cur; });
+  return {bits,tDone,cDone,cCur};
+}
+function exDiffEvent(a,b){
+  const ev=[];
+  [...Y_DEVS,...M_DEVS].forEach(d=>{ if(a.bits[d]!==b.bits[d]) ev.push(d+(b.bits[d]?' ON':' OFF')); });
+  T_DEVS.forEach(d=>{ if(!a.tDone[d]&&b.tDone[d]) ev.push(d+' selesai'); });
+  C_DEVS.forEach(d=>{ if(a.cCur[d]!==b.cCur[d]) ev.push(d+' = '+b.cCur[d]); if(!a.cDone[d]&&b.cDone[d]) ev.push(d+' selesai'); });
+  return ev.join(', ');
+}
+function exOneScan(){
+  machineSensors();
+  const before=exSnapshot();
+  step(exState, EXAMPLES[exKey].program, exInputs);
+  machineUpdate();
+  exScanCount++;
+  const msg=exDiffEvent(before, exSnapshot());
+  if(msg) exLastEvent='Scan '+exScanCount+': '+msg;
+}
+function exStepOnce(){ exOneScan(); exUpdateAll(); }
+function guideRender(){
+  const g=EXAMPLES[exKey].guide||[];
+  const txt=document.getElementById('guideText'), btn=document.getElementById('guideBtn');
+  if(!txt||!btn) return;
+  if(guideIdx>=g.length){ txt.innerHTML='✔ <b>Semua langkah selesai!</b> Sekarang coba sendiri: tekan RUN dan mainkan tombol inputnya, atau tekan “Ulangi Panduan” untuk mengulang.'; btn.textContent='✔ Panduan Selesai'; }
+  else { txt.innerHTML='<b>Langkah '+(guideIdx+1)+' dari '+g.length+':</b> '+g[guideIdx].t; btn.textContent='▶ Jalankan Langkah Ini'; }
+}
+function guideNext(){
+  const ex=EXAMPLES[exKey], g=ex.guide||[];
+  if(guideIdx>=g.length) return;
+  const s=g[guideIdx];
+  Object.keys(s.set||{}).forEach(k=>{ if(!ex.sensors.includes(k)) exInputs[k]=s.set[k]; });
+  const n=s.scans||1;
+  for(let i=0;i<n;i++) exOneScan();
+  exUpdateAll();
+  guideIdx++;
+  guideRender();
+}
+function guideReset(){ exReset(); }
 /* ================= MODE BEBAS (EDITOR) ================= */
 let program=[];
 let inputs={}; X_DEVS.forEach(d=>inputs[d]=false);
