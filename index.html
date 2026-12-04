@@ -435,7 +435,7 @@ const EXAMPLES={
     name:'🏭 Konveyor + Counter',
     title:'Konveyor Penghitung Produk',
     desc:'Tekan <b>X0 (START)</b> → konveyor <b>Y0</b> jalan, kotak bergerak. Sensor <b>X2</b> menghitung tiap kotak yang lewat (counter <code>C0 K5</code>). Setelah 5 kotak, konveyor berhenti sendiri dan lampu <b>Y1</b> nyala. <b>X1</b> = STOP darurat, <b>X3</b> = reset hitungan.',
-    how:'<b>Cara kerja:</b> Rung 1 = seal-in Y0 (start-stop klasik) dengan kontak NC C0 sebagai pemutus otomatis. Rung 2 = counter menghitung pulsa sensor X2. Rung 3 = lampu selesai. Rung 4 = tombol reset counter. Ini pola yang dipakai di mesin packing &amp; filling beneran.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>1) Tekan <b>START (X0)</b> sebentar → motor <b>Y0</b> jalan dan <b>mengunci sendiri</b> (seal-in), jadi tetap jalan walau tombol dilepas.<br>2) Tiap kotak lewat, sensor <b>X2</b> ngasih pulsa → counter <b>C0</b> nambah 1.<br>3) Hitungan sampai <b>5</b> → kontak C0 memutus motor, konveyor berhenti sendiri, lampu selesai <b>Y1</b> nyala.<br>4) Mau ulang? Tekan <b>RESET (X3)</b> buat nol-kan hitungan. <b>STOP (X1)</b> = berhenti darurat kapan aja.',
     sensors:['X2'],
     sensorLabels:{X2:'sensor kotak'},
     inputLabels:{X0:'START',X1:'STOP',X3:'RESET'},
@@ -460,7 +460,7 @@ const EXAMPLES={
     name:'⚙️ Motor Start-Stop',
     title:'Motor Start–Stop (Seal-In)',
     desc:'Tekan <b>X0 (START)</b> sebentar → motor <b>Y0</b> berputar dan tetap berputar walau tombol dilepas. Tekan <b>X1 (STOP)</b> → motor berhenti. Ini rangkaian paling dasar di semua panel industri.',
-    how:'<b>Cara kerja:</b> kontak Y0 dipasang paralel (OR) dengan X0 — begitu Y0 nyala, kontaknya sendiri yang “mengunci” rangkaian (seal-in). Kontak NC X1 memutus kunci itu saat STOP ditekan.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>START (X0)</b> sebentar → motor <b>Y0</b> nyala. Kuncinya: kontak <b>Y0</b> sendiri yang bikin dia tetap nyala walau tombol dilepas — kayak tombol yang dilakban biar kepencet terus (ini namanya <b>seal-in</b>).<br>Tekan <b>STOP (X1)</b> → lakbannya lepas, motor mati. Ini pola start-stop paling dasar di semua mesin.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
@@ -479,7 +479,7 @@ const EXAMPLES={
     name:'🚦 Lampu Lalu Lintas',
     title:'Lampu Lalu Lintas (Timer Berantai)',
     desc:'Tekan <b>X0</b> → lampu berputar terus: <b>hijau Y0</b> 5 detik → <b>kuning Y1</b> 2 detik → <b>merah Y2</b> 5 detik → ulang. <b>X1</b> menghentikan. Tiga timer (<code>T0 K50</code>, <code>T1 K20</code>, <code>T2 K50</code>) dirantai berurutan.',
-    how:'<b>Cara kerja:</b> M0 = relay “sistem jalan” (seal-in). T0 mulai saat M0 ON dan T2 belum selesai; T1 mulai saat T0 selesai; T2 mulai saat T1 selesai — lalu T2 me-reset T0 sehingga siklus berputar. Y0 = fase T0 belum selesai, Y1 = fase T0 selesai tapi T1 belum, Y2 = fase T1 selesai.',
+    how:'<b>Cara kerja — bayangin estafet 3 fase:</b><br>🟢 <b>HIJAU 5 detik</b> → 🟡 <b>KUNING 2 detik</b> → 🔴 <b>MERAH 5 detik</b> → balik lagi ke hijau.<br>Timer-nya 3, satu per fase: <b>T0</b> ngitung fase hijau, <b>T1</b> fase kuning, <b>T2</b> fase merah. T0 selesai → dia membangunkan T1. T1 selesai → membangunkan T2. T2 selesai → kontak NC-nya memutus T0, T0 reset, hijau nyala lagi.<br>Lampu nyala <b>selama timernya belum selesai</b> — makanya kontaknya NC (kontak NC = nyambung, tapi mutus kalau device-nya ON).<br><b>Timeline:</b> detik 0–5 hijau, 5–7 kuning, 7–12 merah, ulang.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
@@ -506,7 +506,7 @@ const EXAMPLES={
     name:'🛢️ Tangki Air Otomatis',
     title:'Pengisian Tangki Otomatis (Level Sensor)',
     desc:'Tekan <b>X0</b> → pompa <b>Y0</b> mengisi tangki. Saat air mencapai sensor level atas <b>X1</b> (otomatis), pompa berhenti dan lampu <b>Y2</b> nyala. Tahan <b>X3</b> untuk membuka katup buang <b>Y1</b> (air turun). Sensor level bawah <b>X2</b> aktif saat tangki hampir kosong.',
-    how:'<b>Cara kerja:</b> M0 = relay “mode isi” yang mengunci (seal-in) sampai sensor X1 (level atas, kontak NC) memutusnya. Y0 mengikuti M0. Ini pola dasar kontrol level di industri air &amp; proses.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>ISI (X0)</b> → pompa <b>Y0</b> ngisi tangki, relay <b>M0</b> mengunci biar pompa jalan terus.<br>Air naik sampai sensor atas <b>X1</b> → M0 putus, pompa <b>berhenti sendiri</b>, lampu penuh <b>Y2</b> nyala.<br>Mau kuras? Tahan <b>BUANG (X3)</b> → katup <b>Y1</b> kebuka, air turun. Sensor bawah <b>X2</b> = penanda tangki hampir kosong.',
     sensors:['X1','X2'],
     sensorLabels:{X1:'level atas',X2:'level bawah'},
     inputLabels:{X0:'ISI',X3:'BUANG'},
@@ -530,7 +530,7 @@ const EXAMPLES={
     name:'⭐ Star-Delta Starter',
     title:'Star-Delta Starter (Motor 3 Fasa)',
     desc:'Tekan <b>X0 (START)</b> → motor start pelan dengan sambungan <b>STAR</b> (Y0 KM1 utama + Y1 KM3 star). Setelah 5 detik (timer <code>T0 K50</code>), sambungan pindah ke <b>DELTA</b> (Y2 KM2) dan motor full speed. <b>X1</b> = STOP. Ini rangkaian <b>wajib</b> di tes praktik motor 3 fasa, dipakai di pompa &amp; kompresor besar.',
-    how:'<b>Cara kerja:</b> M0 = relay sistem jalan (seal-in). Y0 (KM1 utama) mengikuti M0. Y1 (KM3 star) aktif selama T0 belum selesai; Y2 (KM2 delta) aktif setelah T0 selesai. Sambungan star membuat arus start kecil (±1/3), delta memberi torsi penuh.',
+    how:'<b>Cara kerja — kenapa 2 tahap?</b> Motor besar gak boleh langsung full speed, arus start-nya kegedean (bisa bikin listrik anjlok).<br>1) Tekan <b>START</b> → <b>KM1 (Y0)</b> + <b>KM3 STAR (Y1)</b> nyala → motor start <b>pelan</b>, arus kecil.<br>2) Timer <b>T0</b> ngitung <b>5 detik</b>.<br>3) Habis itu KM3 mati, <b>KM2 DELTA (Y2)</b> nyala → motor <b>full speed</b>. KM1 tetap nyala terus dari awal sampai STOP.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
@@ -554,7 +554,7 @@ const EXAMPLES={
     name:'↔️ Motor Forward-Reverse',
     title:'Motor Forward–Reverse (Dua Arah + Interlock)',
     desc:'<b>X0 (MAJU)</b> memutar motor searah jarum jam (Y0), <b>X2 (MUNDUR)</b> memutar berlawanan (Y1). Keduanya <b>tidak bisa nyala bersamaan</b> (interlock) — harus STOP (<b>X1</b>) dulu sebelum ganti arah. Rangkaian klasik untuk conveyor dua arah, crane, dan pintu otomatis.',
-    how:'<b>Cara kerja:</b> tiap rung punya kontak NC dari output lawannya (rung Y0 ada NC Y1, rung Y1 ada NC Y0). Selama satu arah jalan, arah lain terkunci. Ini pengaman wajib supaya tidak terjadi hubung singkat antar fasa.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>MAJU (X0)</b> → kontaktor <b>Y0</b> nyala, motor muter searah jarum jam. Tekan <b>MUNDUR (X2)</b> → <b>Y1</b> nyala, motor muter kebalikannya.<br>Kuncinya <b>interlock</b>: kontak NC Y0 dan Y1 saling mengunci, jadi dua kontaktor <b>gak akan pernah nyala barengan</b> — kalau barengan, korslet antar fasa!<br>Mau ganti arah? <b>STOP (X1)</b> dulu, baru tekan arah sebaliknya.',
     sensors:[],
     inputLabels:{X0:'MAJU',X1:'STOP',X2:'MUNDUR'},
     program:[
@@ -576,7 +576,7 @@ const EXAMPLES={
     name:'⚙️⚙️ Dua Motor Berurutan',
     title:'Dua Motor Start Berurutan (Sequential Start)',
     desc:'Tekan <b>X0 (START)</b> → Motor 1 (<b>Y0</b>) jalan duluan. Setelah 3 detik (timer <code>T0 K30</code>), Motor 2 (<b>Y1</b>) menyusul. <b>X1</b> menghentikan keduanya. Pola start berurutan ini klasik di industri supaya arus start tidak melonjak bersamaan.',
-    how:'<b>Cara kerja:</b> M0 = relay sistem (seal-in). Y0 langsung mengikuti M0. T0 menghitung sejak M0 ON; Y1 hanya boleh ON kalau M0 ON <i>dan</i> T0 sudah selesai.',
+    how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>START</b> → motor 1 <b>(Y0)</b> langsung jalan. Timer <b>T0</b> ngitung <b>3 detik</b>, baru motor 2 <b>(Y1)</b> ikut jalan.<br>Kenapa dijeda? Biar arus start gak numpuk barengan. Di pabrik, mesin-mesin besar memang dinyalakan <b>bergantian</b> kayak gini.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
@@ -599,7 +599,7 @@ const EXAMPLES={
     name:'💡 Lampu Kedip (Flasher)',
     title:'Lampu Kedip / Flasher (Osilator 2 Timer)',
     desc:'Tekan <b>X0 (START)</b> → lampu <b>Y0</b> berkedip terus: nyala 1 detik, mati 1 detik, berulang. <b>X1</b> menghentikan. Dua timer (<code>T0 K10</code> + <code>T1 K10</code>) dirantai jadi osilator — pola klasik untuk lampu peringatan/beacon di panel &amp; mesin.',
-    how:'<b>Cara kerja:</b> T0 jalan saat M0 ON dan T1 belum selesai; T1 jalan saat T0 selesai, lalu T1 me-reset T0. Y0 menyala selama T0 belum selesai. Hasilnya kedip simetris: 1 detik ON, 1 detik OFF. <b>Cara lain di lapangan:</b> pakai kontak <code>M8013</code> (relay spesial kedip 1 detik) langsung ke Y0 — tanpa timer sama sekali. Coba sendiri di Mode Bebas!',
+    how:'<b>Cara kerja — dua timer gantian kayak estafet pendek:</b><br><b>T0</b> ngitung 1 detik sambil lampu <b>Y0</b> nyala. T0 selesai → <b>T1</b> ngitung 1 detik, lampu mati. T1 selesai → dia me-reset T0, lampu nyala lagi. Hasilnya: <b>1 detik nyala, 1 detik mati</b>.<br><b>Cara pintas di lapangan:</b> pakai kontak <code>M8013</code> (relay spesial yang memang kedip sendiri tiap 1 detik) langsung ke Y0 — tanpa timer sama sekali. Coba sendiri di Mode Bebas!',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
     program:[
