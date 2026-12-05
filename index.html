@@ -83,22 +83,46 @@
   .gx-el.hot svg text{fill:#0033cc}
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
-  /* editor ladder (dark) */
-  .ladder{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
-  .rung{display:flex;align-items:stretch;margin:0 0 16px;min-width:520px}
-  .rail{width:4px;background:var(--rail);border-radius:2px;flex:none}
-  .rungnum{color:var(--muted);font-size:11px;width:26px;flex:none;padding-top:4px;text-align:right;padding-right:6px}
-  .branches{flex:1;display:flex;flex-direction:column;gap:6px;padding:2px 0}
+  /* editor ladder (GX Developer white style) */
+  .rung{display:flex;align-items:stretch;margin:0 0 10px;min-width:520px}
+  .rail{width:3px;background:#111;flex:none}
+  .rungnum{color:#2456a6;font-size:11px;width:34px;flex:none;padding-top:22px;text-align:right;padding-right:6px}
+  .branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;padding:2px 0}
   .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-  .wire{height:3px;background:var(--rail);flex:1;min-width:14px;border-radius:2px}
-  .wire.hot{background:var(--green);box-shadow:0 0 6px rgba(46,230,107,.6)}
-  .el{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center;min-width:74px}
-  .el.hot{border-color:var(--green);box-shadow:0 0 8px rgba(46,230,107,.35)}
-  .el select,.el input{background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:5px;font-size:12px;padding:2px;max-width:100%}
-  .el .sym{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:1px}
-  .el .del{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:12px;padding:0 2px}
+  .wire{height:2px;background:#111;flex:1;min-width:14px}
+  .wire.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
+  .el{text-align:center;flex:none;padding:0 1px;min-width:74px}
+  .el .dev{font-size:11px;font-weight:700;height:14px;color:#111}
+  .el.hot .dev{color:#0033cc}
+  .el.hot svg line,.el.hot svg circle,.el.hot svg rect{stroke:#0033cc}
+  .el.hot svg text{fill:#0033cc}
+  .el .ctrl{margin-top:2px;white-space:nowrap}
+  .el select,.el input{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
+  .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
+  .branchadd{flex:none;margin-left:4px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
-  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 30px}
+  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 40px}
+  /* simulasi mesin Mode Bebas (2D ringan) */
+  .simpanel{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+  .simpanel h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .simcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .simcard svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+  .simcard .simlabel{font-weight:700;font-size:13px;margin-top:6px}
+  .simcard .simstate{font-size:12px;color:var(--muted)}
+  .simcard.on .simstate{color:var(--green);font-weight:700}
+  .simcard .rotor{transform-box:fill-box;transform-origin:center}
+  .simcard.on .rotor{animation:simspin .7s linear infinite}
+  .simcard .roller{transform-box:fill-box;transform-origin:center}
+  .simcard.on .roller{animation:simspin .9s linear infinite}
+  .simcard .beltline{stroke-dasharray:8 6}
+  .simcard.on .beltline{animation:simbelt .5s linear infinite}
+  .simcard .boxmove{transform-box:fill-box}
+  .simcard.on .boxmove{animation:simbox 2.4s linear infinite}
+  .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
+  @keyframes simspin{to{transform:rotate(360deg)}}
+  @keyframes simbelt{to{stroke-dashoffset:-14}}
+  @keyframes simbox{0%{transform:translateX(0)}80%{transform:translateX(74px)}100%{transform:translateX(74px)}}
   .monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
   .mon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
   .mon b{color:var(--blue)}
@@ -300,7 +324,28 @@
     <div class="io-box"><h4>INPUT — klik untuk ON/OFF</h4><div class="io-grid" id="inputPanel"></div></div>
     <div class="io-box"><h4>OUTPUT — lampu indikator Y</h4><div class="io-grid" id="outputPanel"></div></div>
   </div>
-  <div class="ladder" id="ladder"></div>
+  <div class="simpanel">
+    <h4>🎛️ Simulasi Mesin — digerakkan output programmu</h4>
+    <div class="simgrid">
+      <div class="simcard" id="simY0">
+        <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
+        <div class="simlabel">Y0 — Motor</div><div class="simstate" id="simY0s">OFF</div>
+      </div>
+      <div class="simcard" id="simY1">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">Y1 — Lampu</div><div class="simstate" id="simY1s">OFF</div>
+      </div>
+      <div class="simcard" id="simY2">
+        <svg viewBox="0 0 120 90"><g class="boxmove"><rect x="14" y="26" width="18" height="18" rx="2" fill="#ffb020" stroke="#8a5f00" stroke-width="1.5"/></g><rect x="8" y="46" width="104" height="10" rx="5" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line class="beltline" x1="12" y1="51" x2="108" y2="51" stroke="#3ea6ff" stroke-width="3"/><g class="roller"><circle cx="24" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="24" y1="61" x2="24" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="60" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="60" y1="61" x2="60" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="96" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="96" y1="61" x2="96" y2="75" stroke="#8fa8bf" stroke-width="2"/></g></svg>
+        <div class="simlabel">Y2 — Konveyor</div><div class="simstate" id="simY2s">OFF</div>
+      </div>
+      <div class="simcard" id="simY3">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">Y3 — Lampu</div><div class="simstate" id="simY3s">OFF</div>
+      </div>
+    </div>
+  </div>
+  <div class="gx"><div class="gx-title">GX Developer — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
   <h3>Monitor Device</h3>
   <div class="monitor" id="monitor"></div>
 </section>
@@ -1276,30 +1321,31 @@ function renderLadder(){
   const wrap=document.getElementById('ladder');
   if(program.length===0){
     ladRefs=[];
-    wrap.innerHTML='<p class="muted" style="margin:4px">Program kosong. Klik “+ Tambah Rung” untuk mulai.</p>';
+    wrap.innerHTML='<p style="margin:4px;color:#555">Program kosong. Klik “+ Tambah Rung” untuk mulai.</p>';
     return;
   }
-  let html='';
+  let html='', stepNo=0;
   program.forEach((rung,ri)=>{
-    html+='<div class="rung"><div class="rungnum">'+(ri+1)+'</div><div class="rail"></div><div class="branches">';
+    html+='<div class="rung"><div class="rungnum">'+stepNo+'</div><div class="rail"></div><div class="branches">';
     rung.branches.forEach((br,bi)=>{
       html+='<div class="branch"><div class="wire" data-lad="w:'+ri+':'+bi+':-1"></div>';
       br.forEach((el,ei)=>{
         html+='<div class="el" data-lad="e:'+ri+':'+bi+':'+ei+'">'
-          +'<div class="sym">'+symText(el)+'</div>'
-          +'<select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
+          +'<div class="dev">'+el.dev+'</div>'+gxContactSVG(el.kind,false)
+          +'<div class="ctrl"><select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
           +'<option value="NO"'+(el.kind==='NO'?' selected':'')+'>NO</option>'
           +'<option value="NC"'+(el.kind==='NC'?' selected':'')+'>NC</option></select> '
           +'<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(CONTACT_DEVS,el.dev)+'</select>'
-          +' <button class="del" title="Hapus kontak" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
+          +' <button class="del" title="Hapus kontak" onclick="delEl('+ri+','+bi+','+ei+')">✕</button></div>'
           +'</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
+      html+='<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>';
       html+='</div>';
     });
     html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div>';
     const o=rung.out;
-    html+='<div class="el" data-lad="c:'+ri+'"><div class="sym">'+outSym(o)+'</div>'
-      +'<select onchange="setOutKind('+ri+',this.value)">'
+    html+='<div class="el" data-lad="c:'+ri+'"><div class="dev">'+o.dev+'</div>'+gxCoilSVG(o,false)
+      +'<div class="ctrl"><select onchange="setOutKind('+ri+',this.value)">'
       +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
       +'</select> ';
     if(o.kind==='T') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(T_DEVS,o.dev)+'</select>';
@@ -1307,13 +1353,14 @@ function renderLadder(){
     else if(o.kind==='RST') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts([...COIL_DEVS,...C_DEVS,...T_DEVS],o.dev)+'</select>';
     else html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(COIL_DEVS,o.dev)+'</select>';
     if(o.kind==='T'||o.kind==='C') html+=' K<input type="number" min="1" max="999" value="'+o.preset+'" style="width:52px" onchange="setOutPreset('+ri+',this.value)">';
-    html+='</div></div><div class="rail"></div></div>';
+    html+='</div></div></div><div class="rail"></div></div>';
     html+='<div class="rungtools">'
-      +'<button class="btn secondary small" onclick="addEl('+ri+',0)">+ Kontak (seri)</button>'
       +'<button class="btn secondary small" onclick="addBranch('+ri+')">+ Cabang OR</button>'
       +'<button class="btn secondary small" onclick="delRung('+ri+')">Hapus Rung</button>'
       +'</div>';
+    stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+3;
   });
+  html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
   wrap.innerHTML=html;
   ladRefs=[...wrap.querySelectorAll('[data-lad]')].map(n=>({n,parts:n.dataset.lad.split(':'),h:null}));
   updateLadderHot();
@@ -1346,6 +1393,19 @@ function renderOutputs(){
   const html=Y_DEVS.map(d=>
     '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+d+'</div>').join('');
   if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
+  renderSim();
+}
+const SIM_DEVS=['Y0','Y1','Y2','Y3'];
+let simCache={};
+function renderSim(){
+  SIM_DEVS.forEach(d=>{
+    const on=!!state.bits[d];
+    if(simCache[d]===on) return;
+    simCache[d]=on;
+    const card=document.getElementById('sim'+d), st=document.getElementById('sim'+d+'s');
+    if(card) card.classList.toggle('on',on);
+    if(st) st.textContent=on?'ON':'OFF';
+  });
 }
 function renderMonitor(){
   let html='';
