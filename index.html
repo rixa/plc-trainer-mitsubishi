@@ -95,6 +95,8 @@
   .el.hot .dev{color:#0033cc}
   .el.hot svg line,.el.hot svg circle,.el.hot svg rect{stroke:#0033cc}
   .el.hot svg text{fill:#0033cc}
+  .el .tcval{font-size:10.5px;color:#333;text-align:center;margin-top:1px;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .el.hot .tcval{color:#0033cc;font-weight:700}
   .el .ctrl{margin-top:2px;white-space:nowrap}
   .el select,.el input{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
   .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
@@ -1342,6 +1344,7 @@ function opts(list,sel){ return list.map(d=>'<option value="'+d+'"'+(d===sel?' s
 function elPower(el){ return elPow(state,el,inputs); }
 
 let ladRefs=[];
+let tcRefs=[];
 function updateLadderHot(){
   for(const r of ladRefs){
     const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
@@ -1351,11 +1354,17 @@ function updateLadderHot(){
     else hot=rungCond(state,program[ri],inputs);
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
   }
+  for(const r of tcRefs){
+    const o=program[r.ri].out; let txt='';
+    if(o.kind==='T'){ const t=state.timers[o.dev]; txt=(t.cur/10).toFixed(1)+'s / '+(o.preset/10).toFixed(1)+'s'; }
+    else if(o.kind==='C'){ const c=state.counters[o.dev]; txt=c.cur+' / '+o.preset; }
+    if(r.txt!==txt){ r.txt=txt; r.n.textContent=txt; }
+  }
 }
 function renderLadder(){
   const wrap=document.getElementById('ladder');
   if(program.length===0){
-    ladRefs=[];
+    ladRefs=[]; tcRefs=[];
     wrap.innerHTML='<p style="margin:4px;color:#555">Program kosong. Klik “+ Tambah Rung” untuk mulai.</p>';
     return;
   }
@@ -1380,6 +1389,7 @@ function renderLadder(){
     html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div>';
     const o=rung.out;
     html+='<div class="el" data-lad="c:'+ri+'"><div class="dev">'+o.dev+'</div>'+gxCoilSVG(o,false)
+      +((o.kind==='T'||o.kind==='C')?'<div class="tcval" data-tc="'+ri+'"></div>':'')
       +'<div class="ctrl"><select onchange="setOutKind('+ri+',this.value)">'
       +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
       +'</select> ';
@@ -1398,6 +1408,7 @@ function renderLadder(){
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
   wrap.innerHTML=html;
   ladRefs=[...wrap.querySelectorAll('[data-lad]')].map(n=>({n,parts:n.dataset.lad.split(':'),h:null}));
+  tcRefs=[...wrap.querySelectorAll('[data-tc]')].map(n=>({n,ri:+n.dataset.tc,txt:null}));
   updateLadderHot();
 }
 function setElKind(ri,bi,ei,v){ program[ri].branches[bi][ei].kind=v; renderLadder(); }
@@ -1447,7 +1458,7 @@ function renderMonitor(){
   M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+d+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
   html+='<div class="mon"><b>M8000</b> : <span class="on">ON</span></div>';
   html+='<div class="mon"><b>M8013</b> : '+(state.bits.M8013?'<span class="on">ON</span>':'OFF')+'</div>';
-  T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
+  T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+' ('+(t.cur/10).toFixed(1)+'s)'+(t.done?' <span class="on">DONE</span>':'')+'</div>'; });
   C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
   if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
 }
