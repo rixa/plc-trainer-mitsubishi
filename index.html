@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLC Trainer — Mitsubishi Style | Belajar Ladder Logic</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
 <style>
   :root{
     --bg:#0f1419; --panel:#1a222c; --panel2:#222e3a; --line:#33465c;
@@ -135,6 +134,7 @@
   .devrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13.5px;line-height:1.45}
   .devrow code{flex:none;min-width:52px;text-align:center}
   .machine canvas{display:block;width:100%}
+  .load3d-note{color:var(--muted);font-size:12px;text-align:center;padding:4px 0 2px}
   .ex{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
   .ex h4{margin:0 0 6px}
   .ex .result{margin-top:8px;font-weight:700}
@@ -302,7 +302,7 @@
   </div>
 
   <div class="machine" id="machine"></div>
-  <div class="guide"><h4>🎓 Panduan Step-by-Step</h4><p id="guideText">Tekan tombol di bawah untuk mulai langkah pertama.</p><div class="toolbar"><button class="btn green" id="guideBtn" onclick="guideNext()">▶ Jalankan Langkah Ini</button><button class="btn secondary" onclick="guideReset()">↺ Ulangi Panduan</button><button class="btn secondary" onclick="exStepOnce()">⏭ +1 Scan</button><button class="btn secondary" id="btn3D" onclick="toggle3D()">🎨 Mode: 3D</button><span class="status" id="exScanInfo">Scan: 0</span></div><p class="muted" id="exEvent">Kejadian terakhir: —</p></div>
+  <div class="guide"><h4>🎓 Panduan Step-by-Step</h4><p id="guideText">Tekan tombol di bawah untuk mulai langkah pertama.</p><div class="toolbar"><button class="btn green" id="guideBtn" onclick="guideNext()">▶ Jalankan Langkah Ini</button><button class="btn secondary" onclick="guideReset()">↺ Ulangi Panduan</button><button class="btn secondary" onclick="exStepOnce()">⏭ +1 Scan</button><button class="btn secondary" id="btn3D" onclick="toggle3D()">🎨 Mode: Ringan (2D)</button><span class="status" id="exScanInfo">Scan: 0</span></div><p class="muted" id="exEvent">Kejadian terakhir: —</p></div>
   <div class="gx"><div class="gx-title" id="gxTitle">GX Developer — Ladder</div><div class="gx-body" id="gxLadder"></div></div>
   <div class="monitor" id="exMonitor"></div>
   <div class="devlist" id="exDevices"></div>
@@ -971,13 +971,45 @@ function updateMachineSVG(){
 }
 function renderMachine(){ buildMachine(); updateMachine(); }
 /* ================= MESIN 3D (Three.js, fallback SVG) ================= */
-let use3D=true, webglOK=false, curTab='belajar';
+/* Default ringan (2D): Three.js TIDAK dimuat saat halaman dibuka.
+   Library baru diunduh (lazy) saat user memilih Mode 3D di tab Contoh. */
+let use3D=false, webglOK=false, curTab='belajar';
+let threeState='idle'; /* idle | loading | ready | failed */
+let threeCbs=[];
+function ensureThree(cb){
+  if(window.THREE){ threeState='ready'; if(cb) cb(true); return; }
+  if(threeState==='failed'){ if(cb) cb(false); return; }
+  if(cb) threeCbs.push(cb);
+  if(threeState==='loading') return;
+  threeState='loading';
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js';
+  const done=ok=>{ threeState=ok?'ready':'failed'; const cbs=threeCbs; threeCbs=[]; cbs.forEach(f=>f(ok)); };
+  s.onload=()=>done(!!window.THREE);
+  s.onerror=()=>done(false);
+  document.head.appendChild(s);
+}
+function showLoading3D(){
+  const box=document.getElementById('machine');
+  if(!box || box.querySelector('.load3d-note')) return;
+  const d=document.createElement('div');
+  d.className='load3d-note';
+  d.textContent='⏳ Memuat 3D…';
+  box.appendChild(d);
+}
 const m3={renderer:null,scene:null,camera:null,raf:null,clock:null,theta:0.6,phi:1.1,radius:7.5,lastInteract:0,levelDisp:15,
   state:{bits:{Y0:false,Y1:false,Y2:false},x2:false,level:15,boxes:[]}};
 let m3refs={};
 function buildMachine(){
-  if(use3D && init3D()){ buildMachine3D(); }
-  else { stop3D(); buildMachineSVG(); }
+  if(use3D && window.THREE && init3D()){ buildMachine3D(); return; }
+  stop3D(); buildMachineSVG();
+  if(use3D && !window.THREE && threeState!=='failed'){
+    showLoading3D();
+    ensureThree(ok=>{
+      if(ok && use3D){ buildMachine(); exUpdateAll(); start3D(); }
+      else { const n=document.querySelector('#machine .load3d-note'); if(n) n.remove(); }
+    });
+  }
 }
 function updateMachine(){
   if(use3D && webglOK && m3.scene){ updateMachine3D(); }
