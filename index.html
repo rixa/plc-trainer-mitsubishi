@@ -103,6 +103,7 @@
   .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 40px}
   /* simulasi mesin Mode Bebas (2D ringan) */
   .simpanel{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+  .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
   .simpanel h4{margin:0 0 10px;font-size:14px;color:var(--muted)}
   .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .simcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
@@ -313,6 +314,7 @@
 <section id="tab-bebas" class="tab">
   <h2>🛠️ Mode Bebas — Editor Ladder</h2>
   <p class="muted">Susun rung sendiri: kontak seri (AND), cabang OR, output OUT/SET/RST/PLS/Timer/Counter. Tekan <b>RUN</b> dan mainkan input X0–X7. Timer basis 100 ms (<code>K10</code> = 1 detik).</p>
+  <div class="stickybar">
   <div class="toolbar">
     <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
     <span class="status stop" id="runStatus">■ STOP</span>
@@ -324,6 +326,8 @@
     <div class="io-box"><h4>INPUT — klik untuk ON/OFF</h4><div class="io-grid" id="inputPanel"></div></div>
     <div class="io-box"><h4>OUTPUT — lampu indikator Y</h4><div class="io-grid" id="outputPanel"></div></div>
   </div>
+  </div>
+  <div class="gx"><div class="gx-title">GX Developer — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
   <div class="simpanel">
     <h4>🎛️ Simulasi Mesin — digerakkan output programmu</h4>
     <div class="simgrid">
@@ -345,7 +349,6 @@
       </div>
     </div>
   </div>
-  <div class="gx"><div class="gx-title">GX Developer — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
   <h3>Monitor Device</h3>
   <div class="monitor" id="monitor"></div>
 </section>
