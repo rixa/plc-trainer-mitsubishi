@@ -102,6 +102,7 @@
   .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
   .branchadd{flex:none;margin-left:4px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
+  .outstack{display:flex;flex-direction:column;gap:6px}
   .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 40px}
   /* simulasi mesin Mode Bebas (2D ringan) */
   .simpanel{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
@@ -395,13 +396,15 @@ function rungCond(st,rung,inputs){
     return el.kind==='NO'?b:!b;
   }));
 }
+function rungOuts(rung){ return rung.outs||(rung.out?[rung.out]:[]); }
 function step(st,prog,inputs){
   st.scan=(st.scan||0)+1;
   st.bits.M8000=true;                              // relay spesial: selalu ON saat RUN
   st.bits.M8013=((st.scan-1)%10)<5;                // relay spesial: clock 1 detik (0,5 ON / 0,5 OFF)
   const conds=prog.map(r=>rungCond(st,r,inputs));
   prog.forEach((r,i)=>{
-    const cond=conds[i], out=r.out, prev=!!st.prev[i];
+    const cond=conds[i], prev=!!st.prev[i];
+    rungOuts(r).forEach(out=>{
     if(out.kind==='OUT'){ st.bits[out.dev]=cond; }
     else if(out.kind==='SET'){ if(cond) st.bits[out.dev]=true; }
     else if(out.kind==='RST'){
@@ -422,6 +425,7 @@ function step(st,prog,inputs){
       if(cond&&!prev) c.cur++;
       c.done=c.cur>=c.preset&&c.preset>0;
     }
+    });
     st.prev[i]=cond;
   });
 }
@@ -1326,7 +1330,9 @@ let state=freshState();
 let running=false, timerId=null;
 
 function newEl(){ return {kind:'NO',dev:'X0'}; }
-function newRung(){ return {branches:[[newEl()]], out:{kind:'OUT',dev:'Y0',preset:30}}; }
+function newOut(dev){ return {kind:'OUT',dev:dev||'Y0',preset:30}; }
+function newRung(){ return {branches:[[newEl()]], outs:[newOut()]}; }
+function ensureOuts(rung){ if(!rung.outs){ rung.outs=[rung.out||newOut()]; delete rung.out; } return rung.outs; }
 function addRung(){ program.push(newRung()); renderLadder(); }
 function clearProgram(){ program=[]; state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
 function resetSim(){ state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
@@ -1355,7 +1361,7 @@ function updateLadderHot(){
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
   }
   for(const r of tcRefs){
-    const o=program[r.ri].out; let txt='';
+    const o=rungOuts(program[r.ri])[r.oi]; if(!o) continue; let txt='';
     if(o.kind==='T'){ const t=state.timers[o.dev]; txt=(t.cur/10).toFixed(1)+'s / '+(o.preset/10).toFixed(1)+'s'; }
     else if(o.kind==='C'){ const c=state.counters[o.dev]; txt=c.cur+' / '+o.preset; }
     if(r.txt!==txt){ r.txt=txt; r.n.textContent=txt; }
@@ -1386,29 +1392,34 @@ function renderLadder(){
       html+='<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>';
       html+='</div>';
     });
-    html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div>';
-    const o=rung.out;
-    html+='<div class="el" data-lad="c:'+ri+'"><div class="dev">'+o.dev+'</div>'+gxCoilSVG(o,false)
-      +((o.kind==='T'||o.kind==='C')?'<div class="tcval" data-tc="'+ri+'"></div>':'')
-      +'<div class="ctrl"><select onchange="setOutKind('+ri+',this.value)">'
-      +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
-      +'</select> ';
-    if(o.kind==='T') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(T_DEVS,o.dev)+'</select>';
-    else if(o.kind==='C') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(C_DEVS,o.dev)+'</select>';
-    else if(o.kind==='RST') html+='<select onchange="setOutDev('+ri+',this.value)">'+opts([...COIL_DEVS,...C_DEVS,...T_DEVS],o.dev)+'</select>';
-    else html+='<select onchange="setOutDev('+ri+',this.value)">'+opts(COIL_DEVS,o.dev)+'</select>';
-    if(o.kind==='T'||o.kind==='C') html+=' K<input type="number" min="1" max="999" value="'+o.preset+'" style="width:52px" onchange="setOutPreset('+ri+',this.value)">';
-    html+='</div></div></div><div class="rail"></div></div>';
+    const outs=rungOuts(rung);
+    html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div><div class="outstack">';
+    outs.forEach((o,oi)=>{
+      html+='<div class="el" data-lad="c:'+ri+':'+oi+'"><div class="dev">'+o.dev+'</div>'+gxCoilSVG(o,false)
+        +((o.kind==='T'||o.kind==='C')?'<div class="tcval" data-tc="'+(oi===0?ri:ri+':'+oi)+'"></div>':'')
+        +'<div class="ctrl"><select onchange="setOutKindAt('+ri+','+oi+',this.value)">'
+        +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
+        +'</select> ';
+      if(o.kind==='T') html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(T_DEVS,o.dev)+'</select>';
+      else if(o.kind==='C') html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(C_DEVS,o.dev)+'</select>';
+      else if(o.kind==='RST') html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts([...COIL_DEVS,...C_DEVS,...T_DEVS],o.dev)+'</select>';
+      else html+='<select onchange="setOutDevAt('+ri+','+oi+',this.value)">'+opts(COIL_DEVS,o.dev)+'</select>';
+      if(o.kind==='T'||o.kind==='C') html+=' K<input type="number" min="1" max="999" value="'+o.preset+'" style="width:52px" onchange="setOutPresetAt('+ri+','+oi+',this.value)">';
+      if(oi>0) html+=' <button class="del" title="Hapus output" onclick="delOutput('+ri+','+oi+')">✕</button>';
+      html+='</div></div>';
+    });
+    html+='</div></div><div class="rail"></div></div>';
     html+='<div class="rungtools">'
       +'<button class="btn secondary small" onclick="addBranch('+ri+')">+ Cabang OR</button>'
+      +'<button class="btn secondary small" onclick="addOutput('+ri+')">+ Output</button>'
       +'<button class="btn secondary small" onclick="delRung('+ri+')">Hapus Rung</button>'
       +'</div>';
-    stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+3;
+    stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+2+outs.length;
   });
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
   wrap.innerHTML=html;
   ladRefs=[...wrap.querySelectorAll('[data-lad]')].map(n=>({n,parts:n.dataset.lad.split(':'),h:null}));
-  tcRefs=[...wrap.querySelectorAll('[data-tc]')].map(n=>({n,ri:+n.dataset.tc,txt:null}));
+  tcRefs=[...wrap.querySelectorAll('[data-tc]')].map(n=>{const p=n.dataset.tc.split(':');return {n,ri:+p[0],oi:+(p[1]||0),txt:null};});
   updateLadderHot();
 }
 function setElKind(ri,bi,ei,v){ program[ri].branches[bi][ei].kind=v; renderLadder(); }
@@ -1417,16 +1428,31 @@ function delEl(ri,bi,ei){ program[ri].branches[bi].splice(ei,1); if(program[ri].
 function addEl(ri,bi){ program[ri].branches[bi].push(newEl()); renderLadder(); }
 function addBranch(ri){ program[ri].branches.push([newEl()]); renderLadder(); }
 function delRung(ri){ program.splice(ri,1); state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
-function setOutKind(ri,v){
-  const o=program[ri].out; o.kind=v;
+function setOutKindAt(ri,oi,v){
+  const o=ensureOuts(program[ri])[oi]; o.kind=v;
   if(v==='T'&&!T_DEVS.includes(o.dev)) o.dev='T0';
   if(v==='C'&&!C_DEVS.includes(o.dev)) o.dev='C0';
   if((v==='OUT'||v==='SET'||v==='PLS')&&!COIL_DEVS.includes(o.dev)) o.dev='Y0';
   if(v==='RST'&&![...COIL_DEVS,...C_DEVS,...T_DEVS].includes(o.dev)) o.dev='Y0';
   renderLadder();
 }
-function setOutDev(ri,v){ program[ri].out.dev=v; renderLadder(); }
-function setOutPreset(ri,v){ program[ri].out.preset=Math.max(1,parseInt(v)||1); renderLadder(); }
+function setOutDevAt(ri,oi,v){ ensureOuts(program[ri])[oi].dev=v; renderLadder(); }
+function setOutPresetAt(ri,oi,v){ ensureOuts(program[ri])[oi].preset=Math.max(1,parseInt(v)||1); renderLadder(); }
+function setOutKind(ri,v){ setOutKindAt(ri,0,v); }
+function setOutDev(ri,v){ setOutDevAt(ri,0,v); }
+function setOutPreset(ri,v){ setOutPresetAt(ri,0,v); }
+function addOutput(ri){
+  const outs=ensureOuts(program[ri]);
+  const used=outs.map(o=>o.dev);
+  outs.push(newOut(Y_DEVS.find(d=>!used.includes(d))||'Y0'));
+  renderLadder();
+}
+function delOutput(ri,oi){
+  const outs=ensureOuts(program[ri]);
+  if(outs.length<=1) return;
+  outs.splice(oi,1);
+  renderLadder();
+}
 
 let inCache='', outCache='', monCache='';
 function renderInputs(){
