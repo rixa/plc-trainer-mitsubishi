@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PLC Trainer — Mitsubishi Style | Belajar Ladder Logic</title>
+<title>PLC Trainer — Mitsubishi Style | Introductions &amp; Contoh Simulasi</title>
 <style>
   :root{
     --bg:#0f1419; --panel:#1a222c; --panel2:#222e3a; --line:#33465c;
@@ -149,18 +149,17 @@
 <body>
 <header>
   <h1>PLC Trainer <span>— Mitsubishi Style</span></h1>
-  <p>Belajar ladder logic ala Mitsubishi (GX Developer / GX Works): device X · Y · M · T · C — tutorial simbol, contoh rangkaian pabrik dengan simulasi mesin bergerak, editor bebas, dan latihan.</p>
+  <p>Pengenalan PLC Mitsubishi (GX Developer / GX Works): device X · Y · M · T · C — contoh rangkaian pabrik dengan simulasi mesin bergerak dan editor ladder bebas.</p>
 </header>
 <nav>
-  <button data-tab="belajar" class="active">📖 Belajar</button>
-  <button data-tab="contoh">🏭 Contoh &amp; Simulasi</button>
+  <button data-tab="introductions" class="active">📖 Introductions</button>
+  <button data-tab="contoh">🏭 Contoh Simulasi</button>
   <button data-tab="bebas">🛠️ Mode Bebas</button>
-  <button data-tab="latihan">🎯 Latihan</button>
 </nav>
 <main>
 <!-- ============ BELAJAR ============ -->
-<section id="tab-belajar" class="tab active">
-  <h2>📖 Belajar Dasar PLC Mitsubishi</h2>
+<section id="tab-introductions" class="tab active">
+  <h2>📖 Introductions — Dasar PLC Mitsubishi</h2>
 
   <h3>1. Apa itu PLC?</h3>
   <div class="note"><b>Intinya:</b> PLC itu otaknya mesin — dia membaca tombol &amp; sensor, lalu menyalakan atau mematikan motor/lampu sesuai program yang kita buat.</div>
@@ -188,7 +187,7 @@
     <li>Skill ladder yang kamu pelajari di sini kepakai di keduanya.</li>
   </ul>
   <details><summary>🔍 Kenapa ladder di trainer ini putih &amp; biru? (klik untuk buka)</summary>
-    <p>Di tab <b>Contoh &amp; Simulasi</b>, ladder digambar dengan gaya GX Developer: latar putih, angka step di kiri, dan kontak berwarna biru saat ON. Itu persis tampilan mode monitor di software aslinya, supaya kamu terbiasa melihatnya.</p>
+    <p>Di tab <b>Contoh Simulasi</b>, ladder digambar dengan gaya GX Developer: latar putih, angka step di kiri, dan kontak berwarna biru saat ON. Itu persis tampilan mode monitor di software aslinya, supaya kamu terbiasa melihatnya.</p>
   </details>
 
   <h3>3. Device Mitsubishi (alamat yang dipakai)</h3>
@@ -206,88 +205,13 @@
     <tr><td><code>D</code></td><td>Data register</td><td><code>D0, D1…</code></td><td>Menyimpan angka (nilai analog, setpoint). Di trainer ini belum dipakai.</td></tr>
     <tr><td><code>K</code></td><td>Konstanta desimal</td><td><code>K30</code></td><td>Angka tetap, mis. preset timer/counter.</td></tr>
   </table>
-  <p><b>Padanan alamat Omron ↔ Mitsubishi</b> — kalau kamu pernah belajar Omron yang alamatnya angka seperti <code>0.00</code>, ini terjemahannya ke Mitsubishi:</p>
-  <table>
-    <tr><th>Fungsi</th><th>Omron</th><th>Mitsubishi</th></tr>
-    <tr><td>Input pertama</td><td><code>0.00</code></td><td><code>X0</code></td></tr>
-    <tr><td>Input kedua</td><td><code>0.01</code></td><td><code>X1</code></td></tr>
-    <tr><td>Output pertama</td><td><code>100.00</code></td><td><code>Y0</code></td></tr>
-    <tr><td>Relay internal</td><td><code>200.00</code></td><td><code>M0</code></td></tr>
-  </table>
   <div class="note">⚠️ <b>Penomoran Mitsubishi itu oktal:</b> setelah X7 langsung lanjut X10 — tidak ada X8 dan X9. Berlaku juga untuk Y. Ini sering bikin bingung pemula!</div>
 
-  <h3>4. Simbol-Simbol Ladder</h3>
-  <div class="note"><b>Intinya:</b> Ladder itu gambar rangkaian listrik — arus mengalir dari rel kiri ke rel kanan melewati kontak-kontak, lalu menghidupkan coil di ujung kanan. Satu baris horizontal disebut <b>rung</b>.</div>
-  <p>Kenali 10 simbol dasar ini — semua rangkaian di tab Contoh hanya memakai simbol-simbol ini:</p>
-  <div class="cards">
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="38" y2="20" stroke="#111" stroke-width="2"/><line x1="72" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><line x1="42" y1="8" x2="42" y2="32" stroke="#111" stroke-width="3"/><line x1="68" y1="8" x2="68" y2="32" stroke="#111" stroke-width="3"/></svg></div>
-      <h4>Kontak NO (Normally Open)</h4>
-      <p>“Saklar” yang <b>terbuka</b> saat device-nya OFF, dan <b>tertutup (mengalirkan arus)</b> saat device ON. Contoh: kontak <code>X0</code> menutup saat tombol X0 ditekan.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="38" y2="20" stroke="#111" stroke-width="2"/><line x1="72" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><line x1="42" y1="8" x2="42" y2="32" stroke="#111" stroke-width="3"/><line x1="68" y1="8" x2="68" y2="32" stroke="#111" stroke-width="3"/><line x1="40" y1="32" x2="70" y2="8" stroke="#111" stroke-width="2"/></svg></div>
-      <h4>Kontak NC (Normally Closed)</h4>
-      <p>Kebalikan NO: <b>tertutup</b> saat device OFF, <b>terbuka</b> saat device ON. Dipakai untuk tombol STOP, interlock, dan logika “NOT”. Ditandai garis miring.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="35" y2="20" stroke="#111" stroke-width="2"/><line x1="75" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><circle cx="55" cy="20" r="15" fill="none" stroke="#111" stroke-width="2.5"/></svg></div>
-      <h4>Coil OUT</h4>
-      <p>Output di ujung kanan rung. Kalau arus sampai ke coil, device-nya (mis. <code>Y0</code> atau <code>M0</code>) jadi ON. Kalau arus putus, langsung OFF.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="30" y2="20" stroke="#111" stroke-width="2"/><line x1="80" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><rect x="30" y="7" width="50" height="26" fill="none" stroke="#111" stroke-width="2"/><text x="55" y="24" fill="#111" font-size="11" font-weight="bold" text-anchor="middle">SET</text></svg></div>
-      <h4>SET</h4>
-      <p>Sekali kena arus, device <b>ON terus</b> (mengunci/latch) walaupun arusnya sudah putus. Dimatikan pakai RST. Cocok untuk mode/memorize.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="30" y2="20" stroke="#111" stroke-width="2"/><line x1="80" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><rect x="30" y="7" width="50" height="26" fill="none" stroke="#111" stroke-width="2"/><text x="55" y="24" fill="#111" font-size="11" font-weight="bold" text-anchor="middle">RST</text></svg></div>
-      <h4>RST (Reset)</h4>
-      <p>Pasangan SET: saat kena arus, device yang di-SET dimatikan. RST juga dipakai untuk me-reset <b>counter</b> (nilai hitungan balik ke 0).</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="44" viewBox="0 0 110 44"><line x1="0" y1="22" x2="25" y2="22" stroke="#111" stroke-width="2"/><line x1="85" y1="22" x2="110" y2="22" stroke="#111" stroke-width="2"/><rect x="25" y="6" width="60" height="32" fill="none" stroke="#111" stroke-width="2"/><text x="55" y="20" fill="#111" font-size="11" font-weight="bold" text-anchor="middle">T0</text><text x="55" y="33" fill="#111" font-size="11" text-anchor="middle">K30</text></svg></div>
-      <h4>Timer (OUT T)</h4>
-      <p>Saat rung-nya ON, timer mulai menghitung. Setelah mencapai preset (<code>K30</code> = 30×100 ms = <b>3 detik</b>), kontak <code>T0</code> jadi ON. Kalau rung putus sebelum waktunya, hitungan reset ke 0. Ini timer <b>delay-ON</b>.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="44" viewBox="0 0 110 44"><line x1="0" y1="22" x2="25" y2="22" stroke="#111" stroke-width="2"/><line x1="85" y1="22" x2="110" y2="22" stroke="#111" stroke-width="2"/><rect x="25" y="6" width="60" height="32" fill="none" stroke="#111" stroke-width="2"/><text x="55" y="20" fill="#111" font-size="11" font-weight="bold" text-anchor="middle">C0</text><text x="55" y="33" fill="#111" font-size="11" text-anchor="middle">K5</text></svg></div>
-      <h4>Counter (OUT C)</h4>
-      <p>Menghitung berapa kali rung-nya berubah OFF→ON (rising edge). Setelah hitungan mencapai preset (<code>K5</code> = 5 kali), kontak <code>C0</code> ON. Reset pakai <code>RST C0</code>.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><line x1="0" y1="20" x2="30" y2="20" stroke="#111" stroke-width="2"/><line x1="80" y1="20" x2="110" y2="20" stroke="#111" stroke-width="2"/><rect x="30" y="7" width="50" height="26" fill="none" stroke="#111" stroke-width="2"/><text x="55" y="24" fill="#111" font-size="11" font-weight="bold" text-anchor="middle">PLS</text></svg></div>
-      <h4>PLS (Pulse / Rising Edge)</h4>
-      <p>Output menyala <b>satu scan saja</b> tepat saat rung berubah OFF→ON, lalu mati lagi walau rung masih ON. Dipakai untuk trigger sekali jalan.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="52" viewBox="0 0 110 52"><line x1="0" y1="14" x2="110" y2="14" stroke="#111" stroke-width="2"/><line x1="0" y1="38" x2="110" y2="38" stroke="#111" stroke-width="2"/><line x1="14" y1="14" x2="14" y2="38" stroke="#111" stroke-width="2"/><line x1="96" y1="14" x2="96" y2="38" stroke="#111" stroke-width="2"/></svg></div>
-      <h4>Cabang OR (Paralel)</h4>
-      <p>Kontak yang dipasang <b>paralel</b> = logika OR: arus cukup lewat <i>salah satu</i> cabang. Kontak <b>seri</b> (sebaris) = logika AND: <i>semua</i> harus tertutup.</p>
-    </div>
-    <div class="card">
-      <div class="symbox"><svg width="110" height="40" viewBox="0 0 110 40"><text x="55" y="26" fill="#111" font-size="15" font-weight="bold" text-anchor="middle">—[ END ]—</text></svg></div>
-      <h4>END</h4>
-      <p>Penanda akhir program. Di GX Developer/GX Works, program selalu ditutup instruksi END. Di trainer ini END otomatis.</p>
-    </div>
-  </div>
-
-  <h3>5. Cara Membaca Ladder</h3>
-  <div class="note"><b>Intinya:</b> Baca dari kiri ke kanan, atas ke bawah — kalau ada jalur utuh sampai coil di kanan, coil-nya ON.</div>
-  <ol>
-    <li>Lihat dari <b>rel kiri</b>: arus mengalir ke kanan.</li>
-    <li>Kontak NO tertutup kalau device-nya ON; kontak NC tertutup kalau device-nya OFF.</li>
-    <li>Kalau ada jalur utuh sampai coil di kanan → coil ON. Kalau semua jalur putus → coil OFF.</li>
-    <li>Rung dibaca <b>atas ke bawah</b>, diulang tiap scan. Jadi urutan rung itu penting!</li>
-  </ol>
-  <details><summary>🔍 Contoh membaca satu rung (klik untuk buka)</summary>
-    <p>Misalnya rung berisi: kontak NO <code>X0</code> seri dengan kontak NC <code>X1</code>, lalu coil <code>Y0</code>. Artinya: Y0 nyala hanya kalau X0 ditekan <b>dan</b> X1 tidak ditekan. Kalau X1 ditekan, kontak NC-nya membuka, jalur putus, Y0 mati. Buktikan sendiri di tab Contoh pada rangkaian Motor Start-Stop!</p>
-  </details>
-  <div class="note">Sudah paham simbolnya? Lanjut ke tab <b>🏭 Contoh &amp; Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Pakai tombol <b>Panduan Step-by-Step</b> di sana kalau mau dipandu langkah demi langkah.</div>
+  <div class="note">Siap coba? Lanjut ke tab <b>🏭 Contoh Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Simbol ladder-nya (kontak NO/NC, coil, timer, counter) bisa kamu pelajari satu-satu lewat tombol <b>🔍 Penjelasan Device</b> di tiap contoh.</div>
 </section>
 <!-- ============ CONTOH & SIMULASI ============ -->
 <section id="tab-contoh" class="tab">
-  <h2>🏭 Contoh Rangkaian Pabrik + Simulasi Mesin</h2>
+  <h2>🏭 Contoh Simulasi — Rangkaian Pabrik + Simulasi Mesin</h2>
   <p class="muted">Pilih contoh, tekan <b>RUN</b>, lalu mainkan tombol inputnya. Ladder digambar gaya GX Developer — kontak yang ON berwarna <b style="color:#5b8cff">biru</b>. Mesin di bawah bergerak mengikuti output Y, dan sensornya memberi input X secara otomatis (tombol bergaris putus-putus).</p>
 
   <div class="toolbar" id="exPicker"></div>
@@ -356,14 +280,8 @@
   <div class="monitor" id="monitor"></div>
 </section>
 
-<!-- ============ LATIHAN ============ -->
-<section id="tab-latihan" class="tab">
-  <h2>🎯 Latihan Praktik</h2>
-  <p class="muted">Kerjakan tiap soal di tab <b>Mode Bebas</b>, lalu kembali ke sini dan tekan <b>Cek Jawaban</b>. Pemeriksa menjalankan programmu dengan urutan input otomatis dan menilai hasilnya.</p>
-  <div id="exerciseList"></div>
-</section>
 </main>
-<footer>PLC Trainer — Mitsubishi Style · dibuat untuk belajar ladder logic · device X/Y/M/T/C, timer 100 ms · bukan software resmi Mitsubishi Electric</footer>
+<footer>PLC Trainer — Mitsubishi Style · dibuat untuk pengenalan ladder logic · device X/Y/M/T/C, timer 100 ms · bukan software resmi Mitsubishi Electric</footer>
 
 <script>
 /* ================= ENGINE ================= */
@@ -982,7 +900,7 @@ function renderMachine(){ buildMachine(); updateMachine(); }
 /* ================= MESIN 3D (Three.js, fallback SVG) ================= */
 /* Default ringan (2D): Three.js TIDAK dimuat saat halaman dibuka.
    Library baru diunduh (lazy) saat user memilih Mode 3D di tab Contoh. */
-let use3D=false, webglOK=false, curTab='belajar';
+let use3D=false, webglOK=false, curTab='introductions';
 let threeState='idle'; /* idle | loading | ready | failed */
 let threeCbs=[];
 function ensureThree(cb){
@@ -1496,126 +1414,12 @@ function toggleRun(){
   else { btn.textContent='▶ RUN'; st.textContent='■ STOP'; st.className='status stop'; clearInterval(timerId); }
 }
 
-/* ================= LATIHAN ================= */
+/* ================= STARTER PROGRAM (Mode Bebas default) ================= */
 const STARTER={
   startstop:[{branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'Y0',preset:30}}],
   timer:[{branches:[[{kind:'NO',dev:'X0'}]], out:{kind:'T',dev:'T0',preset:30}},{branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y0',preset:30}}],
   counter:[{branches:[[{kind:'NO',dev:'X0'}]], out:{kind:'C',dev:'C0',preset:5}},{branches:[[{kind:'NO',dev:'X1'}]], out:{kind:'RST',dev:'C0',preset:30}},{branches:[[{kind:'NO',dev:'C0'}]], out:{kind:'OUT',dev:'Y0',preset:30}}]
 };
-const EXERCISES=[
-  {
-    id:'ex1', title:'Latihan 1 — Start–Stop Motor (Seal-In)',
-    desc:'Buat rangkaian: tekan <b>X0 (START)</b> sebentar → <b>Y0</b> nyala dan <i>tetap</i> nyala walau X0 dilepas. Tekan <b>X1 (STOP)</b> → Y0 mati. Petunjuk: pakai kontak Y0 sendiri sebagai cabang OR (seal-in), dan kontak NC X1 sebagai pemutus.',
-    solution:STARTER.startstop,
-    test:function(run){
-      let s=run([{X0:true},1],[{X0:false},3]);
-      if(!s.bits.Y0) return 'Y0 tidak mengunci setelah X0 dilepas. Cek cabang seal-in (kontak Y0 paralel dengan X0).';
-      s=run([{X0:false,X1:true},1],[{X1:false},1]);
-      if(s.bits.Y0) return 'Y0 tidak mati saat X1 (STOP) ditekan. Pastikan ada kontak NC X1 yang memutus rangkaian.';
-      return null;
-    }
-  },
-  {
-    id:'ex2', title:'Latihan 2 — Interlock Dua Motor',
-    desc:'<b>X0</b> menyalakan <b>Y0</b>, <b>X2</b> menyalakan <b>Y1</b> — tapi keduanya <b>tidak boleh nyala bersamaan</b> (interlock). Petunjuk: tambahkan kontak NC Y1 di rung Y0, dan kontak NC Y0 di rung Y1.',
-    solution:[
-      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'Y1'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
-      {branches:[[{kind:'NO',dev:'X2'},{kind:'NC',dev:'Y0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
-    ],
-    test:function(run){
-      let s=run([{X0:true},2]);
-      if(!s.bits.Y0||s.bits.Y1) return 'X0 ditekan tapi Y0 tidak nyala sendirian.';
-      s=run([{X0:true,X2:true},2]);
-      if(s.bits.Y0&&s.bits.Y1) return 'Y0 dan Y1 nyala bersamaan — interlock belum bekerja.';
-      s=run([{X0:false,X2:true},2]);
-      if(!s.bits.Y1||s.bits.Y0) return 'X2 ditekan (X0 lepas) tapi Y1 tidak nyala sendirian.';
-      return null;
-    }
-  },
-  {
-    id:'ex3', title:'Latihan 3 — Timer Delay-ON 3 Detik',
-    desc:'Saat <b>X0</b> ON, <b>Y0</b> baru nyala setelah <b>3 detik</b> (pakai timer <code>T0</code> preset <code>K30</code>). X0 dimatikan → Y0 ikut mati.',
-    solution:STARTER.timer,
-    test:function(run){
-      let s=run([{X0:true},20]);
-      if(s.bits.Y0) return 'Y0 sudah nyala sebelum 3 detik — preset timer mungkin terlalu kecil (harus K30).';
-      s=run([{X0:true},20]);
-      if(!s.bits.Y0) return 'Sudah lebih dari 3 detik tapi Y0 belum nyala. Cek rung timer T0 dan kontak T0 → Y0.';
-      s=run([{X0:false},2]);
-      if(s.bits.Y0) return 'X0 dimatikan tapi Y0 masih nyala.';
-      return null;
-    }
-  },
-  {
-    id:'ex4', title:'Latihan 4 — Counter 5 Kali Tekan',
-    desc:'Setiap <b>X0</b> ditekan, hitungan bertambah 1 (pakai counter <code>C0</code> preset <code>K5</code>). Setelah 5 kali, <b>Y0</b> nyala. <b>X1</b> me-reset hitungan ke 0.',
-    solution:STARTER.counter,
-    test:function(run){
-      const pulse=[[{X0:true},1],[{X0:false},1]];
-      let s=run(...pulse,...pulse,...pulse,...pulse);
-      if(s.bits.Y0) return 'Y0 nyala sebelum 5 kali tekan — preset counter mungkin bukan K5.';
-      s=run(...pulse);
-      if(!s.bits.Y0) return 'Sudah 5 kali tekan tapi Y0 belum nyala. Cek counter C0 K5 dan kontak C0 → Y0.';
-      s=run([{X1:true},1],[{X1:false},1]);
-      if(s.bits.Y0) return 'X1 ditekan tapi counter tidak ter-reset (Y0 masih nyala). Tambahkan RST C0.';
-      return null;
-    }
-  },
-  {
-    id:'ex5', title:'Latihan 5 — Dua Lampu Bergantian (Timer Berantai)',
-    desc:'Saat <b>X0</b> ON: <b>Y0</b> nyala 2 detik, lalu <b>Y1</b> nyala 2 detik, bergantian terus. Petunjuk: rantai dua timer — <code>T0 K20</code> jalan saat X0 ON dan T1 belum selesai; <code>T1 K20</code> jalan saat T0 selesai. Y0 = X0 dan T0 belum selesai; Y1 = kontak T0.',
-    solution:[
-      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'T1'}]], out:{kind:'T',dev:'T0',preset:20}},
-      {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'T',dev:'T1',preset:20}},
-      {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'T0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
-      {branches:[[{kind:'NO',dev:'T0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
-    ],
-    test:function(run){
-      let s=run([{X0:true},10]);
-      if(!s.bits.Y0||s.bits.Y1) return 'Fase pertama salah: di detik ke-1 harusnya Y0 nyala, Y1 mati.';
-      s=run([{X0:true},20]);
-      if(!s.bits.Y1||s.bits.Y0) return 'Fase kedua salah: di detik ke-3 harusnya Y1 nyala, Y0 mati.';
-      s=run([{X0:true},20]);
-      if(!s.bits.Y0||s.bits.Y1) return 'Tidak kembali ke Y0 di detik ke-5 — rantai timer belum berputar (cek NC T1 di rung T0).';
-      return null;
-    }
-  }
-];
-
-function runChecker(ex){
-  const st=freshState();
-  const inp={}; X_DEVS.forEach(d=>inp[d]=false);
-  const run=function(){
-    for(const [set,ticks] of arguments){
-      Object.assign(inp,set);
-      for(let i=0;i<ticks;i++) step(st,program,inp);
-    }
-    return st;
-  };
-  return ex.test(run);
-}
-function checkExercise(id){
-  const ex=EXERCISES.find(e=>e.id===id);
-  const el=document.getElementById('res-'+id);
-  if(program.length===0){ el.innerHTML='<span class="bad">❌ Program masih kosong — buat dulu di tab Mode Bebas.</span>'; return; }
-  const err=runChecker(ex);
-  el.innerHTML=err? '<span class="bad">❌ Belum benar: '+err+'</span>' : '<span class="ok">✅ Benar! Kerja bagus — lanjut ke latihan berikutnya.</span>';
-}
-function loadSolution(id){
-  const ex=EXERCISES.find(e=>e.id===id);
-  program=JSON.parse(JSON.stringify(ex.solution));
-  state=freshState();
-  renderLadder(); renderMonitor(); renderOutputs();
-  switchTab('bebas');
-}
-function renderExercises(){
-  document.getElementById('exerciseList').innerHTML=EXERCISES.map(ex=>
-    '<div class="ex"><h4>'+ex.title+'</h4><p>'+ex.desc+'</p>'
-    +'<div class="toolbar"><button class="btn" onclick="checkExercise(\''+ex.id+'\')">✔ Cek Jawaban</button>'
-    +'<button class="btn secondary" onclick="loadSolution(\''+ex.id+'\')">Lihat Contoh Jawaban</button></div>'
-    +'<div class="result" id="res-'+ex.id+'"></div></div>'
-  ).join('');
-}
 
 /* ================= TABS & INIT ================= */
 function switchTab(name){
@@ -1631,7 +1435,7 @@ document.getElementById('exPicker').innerHTML=Object.keys(EXAMPLES).map(k=>
 
 loadExample('konveyor');
 program=JSON.parse(JSON.stringify(STARTER.startstop));
-renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderExercises();
+renderInputs(); renderOutputs(); renderLadder(); renderMonitor();
 </script>
 </body>
 </html>

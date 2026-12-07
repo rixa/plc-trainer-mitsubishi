@@ -1,6 +1,6 @@
 # PLC Trainer — Mitsubishi Style
 
-Aplikasi web untuk belajar **ladder logic PLC gaya Mitsubishi** (GX Developer / GX Works): device X · Y · M · T · C, lengkap dengan tutorial simbol, contoh rangkaian pabrik dengan simulasi mesin bergerak, editor ladder bebas, dan latihan praktik dengan pemeriksa jawaban otomatis.
+Aplikasi web untuk belajar **ladder logic PLC gaya Mitsubishi** (GX Developer / GX Works): device X · Y · M · T · C, lengkap dengan pengenalan singkat, contoh rangkaian pabrik dengan simulasi mesin bergerak, dan editor ladder bebas.
 
 **Live demo:** https://rixa.github.io/plc-trainer-mitsubishi/
 
@@ -13,7 +13,6 @@ Aplikasi web untuk belajar **ladder logic PLC gaya Mitsubishi** (GX Developer / 
   3. **Lampu Lalu Lintas** — tiga timer berantai (T0 K50, T1 K20, T2 K50), siklus hijau–kuning–merah.
   4. **Tangki Air Otomatis** — pompa mengisi sampai sensor level atas X1, katup buang Y1, lampu penuh Y2.
 - **Mode Bebas** — editor ladder: tambah rung, kontak seri (AND), cabang OR, output OUT/SET/RST/PLS/Timer/Counter, RUN dengan scan 100 ms, monitor device M/T/C.
-- **Latihan** — 5 soal praktik dengan auto-check: seal-in, interlock dua motor, timer delay-ON K30, counter K5 + RST, dua lampu bergantian (timer berantai).
 
 ## Model Simulasi
 
