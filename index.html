@@ -123,17 +123,19 @@
   .simcard .boxmove{transform-box:fill-box}
   .simcard.on .boxmove{animation:simbox 2.4s linear infinite}
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
-  /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas 4 motor */
+  /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
+  /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
   #tab-bebas .gx{max-height:68vh;overflow-y:auto;overflow-x:auto}
   #tab-bebas .gx-body{min-width:720px}
   #tab-bebas .rung{min-width:680px}
   #tab-bebas .simpanel{padding:8px;margin:8px 0}
   #tab-bebas .simpanel h4{margin:0 0 6px;font-size:13px}
-  #tab-bebas .simgrid{grid-template-columns:repeat(4,1fr);gap:8px}
+  #tab-bebas .simgrid{grid-template-columns:repeat(7,1fr);gap:8px}
   #tab-bebas .simcard{padding:6px}
   #tab-bebas .simcard svg{max-width:84px}
   #tab-bebas .simcard .simlabel{font-size:12px;margin-top:2px}
   #tab-bebas .simcard .simstate{font-size:11px}
+  @media(max-width:1100px){#tab-bebas .simgrid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:760px){#tab-bebas .simgrid{grid-template-columns:repeat(2,1fr)}}
   @keyframes simspin{to{transform:rotate(360deg)}}
   @keyframes simbelt{to{stroke-dashoffset:-14}}
@@ -285,6 +287,18 @@
       <div class="simcard" id="simY3">
         <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
         <div class="simlabel">Y3 — Motor</div><div class="simstate" id="simY3s">OFF</div>
+      </div>
+      <div class="simcard" id="simY4">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">Y4 — Lampu</div><div class="simstate" id="simY4s">OFF</div>
+      </div>
+      <div class="simcard" id="simY5">
+        <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
+        <div class="simlabel">Y5 — Lampu</div><div class="simstate" id="simY5s">OFF</div>
+      </div>
+      <div class="simcard" id="simY6">
+        <svg viewBox="0 0 120 90"><g class="boxmove"><rect x="14" y="26" width="18" height="18" rx="2" fill="#ffb020" stroke="#8a5f00" stroke-width="1.5"/></g><rect x="8" y="46" width="104" height="10" rx="5" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line class="beltline" x1="12" y1="51" x2="108" y2="51" stroke="#3ea6ff" stroke-width="3"/><g class="roller"><circle cx="24" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="24" y1="61" x2="24" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="60" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="60" y1="61" x2="60" y2="75" stroke="#8fa8bf" stroke-width="2"/></g><g class="roller"><circle cx="96" cy="68" r="8" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><line x1="96" y1="61" x2="96" y2="75" stroke="#8fa8bf" stroke-width="2"/></g></svg>
+        <div class="simlabel">Y6 — Konveyor</div><div class="simstate" id="simY6s">OFF</div>
       </div>
     </div>
   </div>
@@ -1397,7 +1411,7 @@ function renderOutputs(){
   if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
   renderSim();
 }
-const SIM_DEVS=['Y0','Y1','Y2','Y3'];
+const SIM_DEVS=['Y0','Y1','Y2','Y3','Y4','Y5','Y6'];
 let simCache={};
 function renderSim(){
   SIM_DEVS.forEach(d=>{
