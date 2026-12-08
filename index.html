@@ -125,12 +125,13 @@
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
   /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
+  /* v5.2 — sim panel: 6 kartu (Y0–Y2 Motor, Y4–Y5 Lampu, Y6 Konveyor); Y3 dihapus, motor cukup 3 */
   #tab-bebas .gx{max-height:68vh;overflow-y:auto;overflow-x:auto}
   #tab-bebas .gx-body{min-width:720px}
   #tab-bebas .rung{min-width:680px}
   #tab-bebas .simpanel{padding:8px;margin:8px 0}
   #tab-bebas .simpanel h4{margin:0 0 6px;font-size:13px}
-  #tab-bebas .simgrid{grid-template-columns:repeat(7,1fr);gap:8px}
+  #tab-bebas .simgrid{grid-template-columns:repeat(6,1fr);gap:8px}
   #tab-bebas .simcard{padding:6px}
   #tab-bebas .simcard svg{max-width:84px}
   #tab-bebas .simcard .simlabel{font-size:12px;margin-top:2px}
@@ -284,9 +285,6 @@
         <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
         <div class="simlabel">Y2 — Motor</div><div class="simstate" id="simY2s">OFF</div>
       </div>
-      <div class="simcard" id="simY3">
-        <svg viewBox="0 0 120 90"><rect x="18" y="62" width="84" height="8" rx="2" fill="#33465c"/><circle cx="60" cy="40" r="26" fill="#222e3a" stroke="#8fa8bf" stroke-width="2"/><g class="rotor"><line x1="60" y1="18" x2="60" y2="62" stroke="#3ea6ff" stroke-width="3"/><line x1="38" y1="40" x2="82" y2="40" stroke="#3ea6ff" stroke-width="3"/><line x1="45" y1="25" x2="75" y2="55" stroke="#3ea6ff" stroke-width="3"/><line x1="75" y1="25" x2="45" y2="55" stroke="#3ea6ff" stroke-width="3"/></g><circle cx="60" cy="40" r="6" fill="#8fa8bf"/></svg>
-        <div class="simlabel">Y3 — Motor</div><div class="simstate" id="simY3s">OFF</div>
       </div>
       <div class="simcard" id="simY4">
         <svg viewBox="0 0 120 90"><line x1="60" y1="8" x2="60" y2="26" stroke="#8fa8bf" stroke-width="3"/><circle class="bulb" cx="60" cy="48" r="20" fill="#2a3644" stroke="#8fa8bf" stroke-width="2"/><rect x="52" y="24" width="16" height="8" rx="2" fill="#8fa8bf"/></svg>
@@ -1411,7 +1409,7 @@ function renderOutputs(){
   if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
   renderSim();
 }
-const SIM_DEVS=['Y0','Y1','Y2','Y3','Y4','Y5','Y6'];
+const SIM_DEVS=['Y0','Y1','Y2','Y4','Y5','Y6'];
 let simCache={};
 function renderSim(){
   SIM_DEVS.forEach(d=>{
