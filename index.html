@@ -126,7 +126,19 @@
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
   /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
-  /* v5.3 — Mode Bebas: kotak timer IEC (TON/TP/TOF) di tengah rung, preset detik; sim panel tetap 6 kartu */
+  /* v5.5 — Mode Bebas: label perangkat (device comments); kotak timer IEC tetap; sim panel tetap 6 kartu */
+  /* v5.5 — Mode Bebas: label perangkat (device comments) — nama sendiri per device, kode tetap standar */
+  .labelbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+  .labelbox summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+  .labelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:8px}
+  .labelgrid label{font-size:11px;font-weight:700;color:var(--muted)}
+  .labelgrid input{width:100%;margin-top:2px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px 6px;box-sizing:border-box}
+  .lamp small{display:block;font-size:9px;font-weight:400}
+  .el .dev{height:auto;min-height:14px;line-height:1.15}
+  .el .devcode{font-size:9px;font-weight:400;color:#555}
+  .el.hot .devcode{color:#0033cc}
+  .mon .moncode{font-size:11px;color:var(--muted);font-weight:400}
+  #tab-bebas .simlabel .simcode{display:block;font-size:10px;font-weight:400;color:var(--muted)}
   #tab-bebas .gx{max-height:68vh;overflow-y:auto;overflow-x:auto}
   #tab-bebas .gx-body{min-width:720px}
   #tab-bebas .rung{min-width:680px}
@@ -259,7 +271,7 @@
 <!-- ============ MODE BEBAS ============ -->
 <section id="tab-bebas" class="tab">
   <h2>🛠️ Mode Bebas — Editor Ladder</h2>
-  <p class="muted">Susun rung sendiri: kontak seri (AND), cabang OR, output OUT/SET/RST/PLS/Timer/Counter. Timer bisa juga dipasang sebagai kotak <b>TON/TP/TOF di tengah rung</b> (gaya IEC/OpenPLC) lewat tombol “⏱ + Timer Box”, presetnya dalam detik. Tekan <b>RUN</b> dan mainkan input X0–X7. Timer coil basis 100 ms (<code>K10</code> = 1 detik).</p>
+  <p class="muted">Susun rung sendiri: kontak seri (AND), cabang OR, output OUT/SET/RST/PLS/Timer/Counter. Timer bisa juga dipasang sebagai kotak <b>TON/TP/TOF di tengah rung</b> (gaya IEC/OpenPLC) lewat tombol “⏱ + Timer Box”, presetnya dalam detik. Kasih nama sendiri ke perangkat lewat “🏷️ Label Perangkat” di bawah (mis. X0 = START) — kode X/Y/M/T/C tetap standar. Tekan <b>RUN</b> dan mainkan input X0–X7. Timer coil basis 100 ms (<code>K10</code> = 1 detik).</p>
   <div class="stickybar">
   <div class="toolbar">
     <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
@@ -273,6 +285,10 @@
     <div class="io-box"><h4>OUTPUT — lampu indikator Y</h4><div class="io-grid" id="outputPanel"></div></div>
   </div>
   </div>
+  <details class="labelbox" id="labelBox">
+    <summary>🏷️ Label Perangkat — beri nama sendiri (mis. X0 = START, Y0 = MOTOR)</summary>
+    <div class="labelgrid" id="labelGrid"></div>
+  </details>
   <div class="gx"><div class="gx-title">GX Developer — Mode Bebas (Editor Ladder)</div><div class="gx-body" id="ladder"></div></div>
   <div class="simpanel">
     <h4>🎛️ Simulasi Mesin — digerakkan output programmu</h4>
@@ -320,6 +336,56 @@ const C_DEVS=['C0','C1','C2','C3'];
 const SP_DEVS=['M8000','M8013'];
 const CONTACT_DEVS=[...X_DEVS,...Y_DEVS,...M_DEVS,...SP_DEVS,...T_DEVS,...C_DEVS];
 const COIL_DEVS=[...Y_DEVS,...M_DEVS];
+
+/* ================= LABEL PERANGKAT (device comments, Mode Bebas, v5.5) ================= */
+/* Kode device tetap standar (X0, Y0, ...); label cuma nama tampilan. Disimpan di localStorage. */
+const LABEL_KEY='plcTrainerLabelsV1';
+const LABEL_DEVS=[...X_DEVS,...Y_DEVS,...M_DEVS,...T_DEVS,...C_DEVS];
+const LABEL_PH={X0:'START',X1:'STOP',X2:'RESET',Y0:'MOTOR',Y1:'LAMPU',Y2:'KONVEYOR',M0:'JALAN',T0:'DELAY'};
+let labels={};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cleanLabel(v){ return String(v==null?'':v).trim().slice(0,12); }
+function getLabel(dev){ return labels[dev]||''; }
+function loadLabels(){
+  try{
+    const raw=localStorage.getItem(LABEL_KEY);
+    if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') labels=o; }
+  }catch(e){ labels={}; }
+  for(const k of Object.keys(labels)){ const v=cleanLabel(labels[k]); if(v) labels[k]=v; else delete labels[k]; }
+}
+function saveLabels(){ try{ localStorage.setItem(LABEL_KEY,JSON.stringify(labels)); }catch(e){} }
+function setLabel(dev,v){
+  const c=cleanLabel(v);
+  if(c) labels[dev]=c; else delete labels[dev];
+  saveLabels(); renderLabels();
+}
+function devLabelHTML(dev){ const l=getLabel(dev); return l?esc(l)+'<br><span class="devcode">'+dev+'</span>':dev; }
+function monDevHTML(dev){ const l=getLabel(dev); return l?esc(l)+' <span class="moncode">'+dev+'</span>':dev; }
+function renderLabels(){
+  inCache=''; outCache=''; monCache='';
+  renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderSimLabels(); syncLabelInputs();
+}
+function syncLabelInputs(){
+  const grid=document.getElementById('labelGrid'); if(!grid) return;
+  LABEL_DEVS.forEach(d=>{
+    const inp=grid.querySelector('input[data-lab="'+d+'"]');
+    if(inp && document.activeElement!==inp && inp.value!==getLabel(d)) inp.value=getLabel(d);
+  });
+}
+function buildLabelGrid(){
+  const grid=document.getElementById('labelGrid'); if(!grid) return;
+  grid.innerHTML=LABEL_DEVS.map(d=>
+    '<label>'+d+'<input data-lab="'+d+'" maxlength="12" placeholder="'+esc(LABEL_PH[d]||'')+'" value="'+esc(getLabel(d))+'" oninput="setLabel(\''+d+'\',this.value)"></label>').join('');
+}
+const SIM_KIND={Y0:'Motor',Y1:'Motor',Y2:'Motor',Y4:'Lampu',Y5:'Lampu',Y6:'Konveyor'};
+function renderSimLabels(){
+  SIM_DEVS.forEach(d=>{
+    const card=document.getElementById('sim'+d); if(!card) return;
+    const lb=card.querySelector('.simlabel'); if(!lb) return;
+    const l=getLabel(d);
+    lb.innerHTML=l?esc(l)+'<span class="simcode">'+d+' — '+SIM_KIND[d]+'</span>':d+' — '+SIM_KIND[d];
+  });
+}
 
 function freshState(){
   const st={bits:{},timers:{},counters:{},prev:{},scan:0};
@@ -1396,7 +1462,7 @@ function renderLadder(){
       br.forEach((el,ei)=>{
         const isBox=isBoxKind(el.kind);
         html+='<div class="el" data-lad="e:'+ri+':'+bi+':'+ei+'">'
-          +'<div class="dev">'+el.dev+'</div>'+(isBox?gxBoxSVG(el):gxContactSVG(el.kind,false))
+          +'<div class="dev">'+devLabelHTML(el.dev)+'</div>'+(isBox?gxBoxSVG(el):gxContactSVG(el.kind,false))
           +(isBox?'<div class="tcval" data-box="'+ri+':'+bi+':'+ei+'"></div>':'')
           +'<div class="ctrl"><select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
           +'<option value="NO"'+(el.kind==='NO'?' selected':'')+'>NO</option>'
@@ -1420,7 +1486,7 @@ function renderLadder(){
     const outs=rungOuts(rung);
     html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div><div class="outstack">';
     outs.forEach((o,oi)=>{
-      html+='<div class="el" data-lad="c:'+ri+':'+oi+'"><div class="dev">'+o.dev+'</div>'+gxCoilSVG(o,false)
+      html+='<div class="el" data-lad="c:'+ri+':'+oi+'"><div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxCoilSVG(o,false)
         +((o.kind==='T'||o.kind==='C')?'<div class="tcval" data-tc="'+(oi===0?ri:ri+':'+oi)+'"></div>':'')
         +'<div class="ctrl"><select onchange="setOutKindAt('+ri+','+oi+',this.value)">'
         +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
@@ -1493,14 +1559,18 @@ function delOutput(ri,oi){
 
 let inCache='', outCache='', monCache='';
 function renderInputs(){
-  const html=X_DEVS.map(d=>
-    '<button class="xbtn'+(inputs[d]?' on':'')+'" onclick="toggleInput(\''+d+'\')">'+d+'</button>').join('');
+  const html=X_DEVS.map(d=>{
+    const l=getLabel(d);
+    return '<button class="xbtn'+(inputs[d]?' on':'')+'" onclick="toggleInput(\''+d+'\')">'+(l?esc(l)+'<small>'+d+'</small>':d)+'</button>';
+  }).join('');
   if(html!==inCache){ inCache=html; document.getElementById('inputPanel').innerHTML=html; }
 }
 function toggleInput(d){ inputs[d]=!inputs[d]; renderInputs(); if(!running){ updateLadderHot(); } }
 function renderOutputs(){
-  const html=Y_DEVS.map(d=>
-    '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+d+'</div>').join('');
+  const html=Y_DEVS.map(d=>{
+    const l=getLabel(d);
+    return '<div class="lamp'+(state.bits[d]?' on':'')+'"><div class="dot"></div>'+(l?esc(l)+'<small>'+d+'</small>':d)+'</div>';
+  }).join('');
   if(html!==outCache){ outCache=html; document.getElementById('outputPanel').innerHTML=html; }
   renderSim();
 }
@@ -1518,11 +1588,11 @@ function renderSim(){
 }
 function renderMonitor(){
   let html='';
-  M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+d+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
+  M_DEVS.forEach(d=>{ html+='<div class="mon"><b>'+monDevHTML(d)+'</b> : '+(state.bits[d]?'<span class="on">ON</span>':'OFF')+'</div>'; });
   html+='<div class="mon"><b>M8000</b> : <span class="on">ON</span></div>';
   html+='<div class="mon"><b>M8013</b> : '+(state.bits.M8013?'<span class="on">ON</span>':'OFF')+'</div>';
-  T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+d+'</b> : '+t.cur+' / K'+t.preset+' ('+(t.cur/10).toFixed(1)+'s)'+(t.done?' <span class="on">DONE</span>':'')+(t.boxMode?' · '+t.boxMode+' box':'')+'</div>'; });
-  C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+d+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
+  T_DEVS.forEach(d=>{ const t=state.timers[d]; html+='<div class="mon"><b>'+monDevHTML(d)+'</b> : '+t.cur+' / K'+t.preset+' ('+(t.cur/10).toFixed(1)+'s)'+(t.done?' <span class="on">DONE</span>':'')+(t.boxMode?' · '+t.boxMode+' box':'')+'</div>'; });
+  C_DEVS.forEach(d=>{ const c=state.counters[d]; html+='<div class="mon"><b>'+monDevHTML(d)+'</b> : '+c.cur+' / K'+c.preset+(c.done?' <span class="on">DONE</span>':'')+'</div>'; });
   if(html!==monCache){ monCache=html; document.getElementById('monitor').innerHTML=html; }
 }
 function tick(){ step(state,program,inputs); if(!document.hidden){ updateLadderHot(); renderOutputs(); renderMonitor(); } }
@@ -1554,7 +1624,8 @@ document.getElementById('exPicker').innerHTML=Object.keys(EXAMPLES).map(k=>
 
 loadExample('konveyor');
 program=JSON.parse(JSON.stringify(STARTER.startstop));
-renderInputs(); renderOutputs(); renderLadder(); renderMonitor();
+loadLabels(); buildLabelGrid();
+renderInputs(); renderOutputs(); renderLadder(); renderMonitor(); renderSimLabels();
 </script>
 </body>
 </html>
