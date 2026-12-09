@@ -76,8 +76,10 @@
   .gx-wire{height:2px;background:#111;flex:1;min-width:16px}
   .gx-wire.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
   .gx-el{text-align:center;flex:none;padding:0 1px}
-  .gx-el .dev{font-size:11px;font-weight:700;height:14px;color:#111}
+  .gx-el .dev{font-size:11px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gx-el.hot .dev{color:#0033cc}
+  .gx-el .devcode{font-size:9px;font-weight:400;color:#555}
+  .gx-el.hot .devcode{color:#0033cc}
   .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect{stroke:#0033cc}
   .gx-el.hot svg text{fill:#0033cc}
   .gx-out{display:flex;align-items:center;flex:none}
@@ -126,6 +128,7 @@
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
   /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
+  /* v5.6 — Contoh Simulasi: nama singkat per device di ladder + indikator OUTPUT (dari data contoh sendiri) */
   /* v5.5 — Mode Bebas: label perangkat (device comments); kotak timer IEC tetap; sim panel tetap 6 kartu */
   /* v5.5 — Mode Bebas: label perangkat (device comments) — nama sendiri per device, kode tetap standar */
   .labelbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
@@ -518,19 +521,22 @@ function gxBoxSVG(el){
 }
 function elSVG(el){ return isBoxKind(el.kind)?gxBoxSVG(el):gxContactSVG(el.kind,false); }
 let gxRefs=[];
-function buildGX(prog,elId){
+/* Nama singkat per device untuk ladder Contoh (v5.6) — dari data contoh sendiri,
+   BUKAN dari label custom Mode Bebas, supaya tiap rangkaian punya nama khasnya. */
+function exDevHTML(dev,names){ const n=names&&names[dev]; return n?esc(n)+'<br><span class="devcode">'+dev+'</span>':dev; }
+function buildGX(prog,elId,names){
   let html='', stepNo=0;
   prog.forEach((rung,ri)=>{
     html+='<div class="gx-rung"><div class="gx-step">'+stepNo+'</div><div class="gx-rail"></div><div class="gx-branches">';
     rung.branches.forEach((br,bi)=>{
       html+='<div class="gx-branch"><div class="gx-wire" data-gx="w:'+ri+':'+bi+':-1"></div>';
       br.forEach((el,ei)=>{
-        html+='<div class="gx-el" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="dev">'+el.dev+'</div>'+elSVG(el)+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
+        html+='<div class="gx-el" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="dev">'+exDevHTML(el.dev,names)+'</div>'+elSVG(el)+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
       html+='</div>';
     });
     html+='</div><div class="gx-out"><div class="gx-wire" data-gx="o:'+ri+'" style="min-width:22px"></div>'
-      +'<div class="gx-el" data-gx="c:'+ri+'"><div class="dev">'+rung.out.dev+'</div>'+gxCoilSVG(rung.out,false)+'</div></div><div class="gx-rail"></div></div>';
+      +'<div class="gx-el" data-gx="c:'+ri+'"><div class="dev">'+exDevHTML(rung.out.dev,names)+'</div>'+gxCoilSVG(rung.out,false)+'</div></div><div class="gx-rail"></div></div>';
     stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+3;
   });
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
@@ -565,6 +571,7 @@ const EXAMPLES={
     sensors:['X2'],
     sensorLabels:{X2:'sensor kotak'},
     inputLabels:{X0:'START',X1:'STOP',X3:'RESET'},
+    names:{X0:'START',X1:'STOP',X2:'SENSOR',X3:'RESET',Y0:'KONVEYOR',Y1:'LAMPU',C0:'COUNTER'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'C0'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'C0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
       {branches:[[{kind:'NO',dev:'X2'}]], out:{kind:'C',dev:'C0',preset:5}},
@@ -589,6 +596,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>START (X0)</b> sebentar → motor <b>Y0</b> nyala. Kuncinya: kontak <b>Y0</b> sendiri yang bikin dia tetap nyala walau tombol dilepas — kayak tombol yang dilakban biar kepencet terus (ini namanya <b>seal-in</b>).<br>Tekan <b>STOP (X1)</b> → lakbannya lepas, motor mati. Ini pola start-stop paling dasar di semua mesin.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
+    names:{X0:'START',X1:'STOP',Y0:'MOTOR'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'Y0',preset:30}}
     ],
@@ -608,6 +616,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — bayangin estafet 3 fase:</b><br>🟢 <b>HIJAU 5 detik</b> → 🟡 <b>KUNING 2 detik</b> → 🔴 <b>MERAH 5 detik</b> → balik lagi ke hijau.<br>Timer-nya 3, satu per fase: <b>T0</b> ngitung fase hijau, <b>T1</b> fase kuning, <b>T2</b> fase merah. T0 selesai → dia membangunkan T1. T1 selesai → membangunkan T2. T2 selesai → kontak NC-nya memutus T0, T0 reset, hijau nyala lagi.<br>Lampu nyala <b>selama timernya belum selesai</b> — makanya kontaknya NC (kontak NC = nyambung, tapi mutus kalau device-nya ON).<br><b>Timeline:</b> detik 0–5 hijau, 5–7 kuning, 7–12 merah, ulang.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
+    names:{X0:'START',X1:'STOP',M0:'JALAN',T0:'HIJAU',T1:'KUNING',T2:'MERAH',Y0:'HIJAU',Y1:'KUNING',Y2:'MERAH'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
       {branches:[[{kind:'NO',dev:'M0'},{kind:'NC',dev:'T2'}]], out:{kind:'T',dev:'T0',preset:50}},
@@ -636,6 +645,7 @@ const EXAMPLES={
     sensors:['X1','X2'],
     sensorLabels:{X1:'level atas',X2:'level bawah'},
     inputLabels:{X0:'ISI',X3:'BUANG'},
+    names:{X0:'ISI',X1:'ATAS',X2:'BAWAH',X3:'BUANG',M0:'MODE ISI',Y0:'POMPA',Y1:'KATUP',Y2:'PENUH'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
       {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
@@ -659,6 +669,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — kenapa 2 tahap?</b> Motor besar gak boleh langsung full speed, arus start-nya kegedean (bisa bikin listrik anjlok).<br>1) Tekan <b>START</b> → <b>KM1 (Y0)</b> + <b>KM3 STAR (Y1)</b> nyala → motor start <b>pelan</b>, arus kecil.<br>2) Timer <b>T0</b> ngitung <b>5 detik</b>.<br>3) Habis itu KM3 mati, <b>KM2 DELTA (Y2)</b> nyala → motor <b>full speed</b>. KM1 tetap nyala terus dari awal sampai STOP.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
+    names:{X0:'START',X1:'STOP',M0:'JALAN',T0:'DELAY',Y0:'UTAMA',Y1:'STAR',Y2:'DELTA'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
       {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'T',dev:'T0',preset:50}},
@@ -683,6 +694,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>MAJU (X0)</b> → kontaktor <b>Y0</b> nyala, motor muter searah jarum jam. Tekan <b>MUNDUR (X2)</b> → <b>Y1</b> nyala, motor muter kebalikannya.<br>Kuncinya <b>interlock</b>: kontak NC Y0 dan Y1 saling mengunci, jadi dua kontaktor <b>gak akan pernah nyala barengan</b> — kalau barengan, korslet antar fasa!<br>Mau ganti arah? <b>STOP (X1)</b> dulu, baru tekan arah sebaliknya.',
     sensors:[],
     inputLabels:{X0:'MAJU',X1:'STOP',X2:'MUNDUR'},
+    names:{X0:'MAJU',X1:'STOP',X2:'MUNDUR',Y0:'MAJU',Y1:'MUNDUR'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y1'}],[{kind:'NO',dev:'Y0'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y1'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
       {branches:[[{kind:'NO',dev:'X2'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y0'}],[{kind:'NO',dev:'Y1'},{kind:'NC',dev:'X1'},{kind:'NC',dev:'Y0'}]], out:{kind:'OUT',dev:'Y1',preset:30}}
@@ -705,6 +717,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — ceritanya gini:</b><br>Tekan <b>START</b> → motor 1 <b>(Y0)</b> langsung jalan. Timer <b>T0</b> ngitung <b>3 detik</b>, baru motor 2 <b>(Y1)</b> ikut jalan.<br>Kenapa dijeda? Biar arus start gak numpuk barengan. Di pabrik, mesin-mesin besar memang dinyalakan <b>bergantian</b> kayak gini.',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
+    names:{X0:'START',X1:'STOP',M0:'JALAN',T0:'DELAY',Y0:'MOTOR 1',Y1:'MOTOR 2'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
       {branches:[[{kind:'NO',dev:'M0'}]], out:{kind:'OUT',dev:'Y0',preset:30}},
@@ -728,6 +741,7 @@ const EXAMPLES={
     how:'<b>Cara kerja — dua timer gantian kayak estafet pendek:</b><br><b>T0</b> ngitung 1 detik sambil lampu <b>Y0</b> nyala. T0 selesai → <b>T1</b> ngitung 1 detik, lampu mati. T1 selesai → dia me-reset T0, lampu nyala lagi. Hasilnya: <b>1 detik nyala, 1 detik mati</b>.<br><b>Cara pintas di lapangan:</b> pakai kontak <code>M8013</code> (relay spesial yang memang kedip sendiri tiap 1 detik) langsung ke Y0 — tanpa timer sama sekali. Coba sendiri di Mode Bebas!',
     sensors:[],
     inputLabels:{X0:'START',X1:'STOP'},
+    names:{X0:'START',X1:'STOP',M0:'JALAN',T0:'NYALA',T1:'MATI',Y0:'LAMPU'},
     program:[
       {branches:[[{kind:'NO',dev:'X0'},{kind:'NC',dev:'X1'}],[{kind:'NO',dev:'M0'},{kind:'NC',dev:'X1'}]], out:{kind:'OUT',dev:'M0',preset:30}},
       {branches:[[{kind:'NO',dev:'M0'},{kind:'NC',dev:'T1'}]], out:{kind:'T',dev:'T0',preset:10}},
@@ -791,8 +805,10 @@ function exBuildPanels(){
     return '<button class="xbtn'+(isSensor?' sensor':'')+'" data-x="'+d+'" onclick="exToggleInput(\''+d+'\')">'+d+(lbl?'<small>'+lbl+'</small>':'')+'</button>';
   }).join('');
   exInBtns={}; document.querySelectorAll('#exInputs [data-x]').forEach(b=>exInBtns[b.dataset.x]=b);
-  document.getElementById('exOutputs').innerHTML=Y_DEVS.map(d=>
-    '<div class="lamp" data-y="'+d+'"><div class="dot"></div>'+d+'</div>').join('');
+  document.getElementById('exOutputs').innerHTML=Y_DEVS.map(d=>{
+    const n=ex.names&&ex.names[d];
+    return '<div class="lamp" data-y="'+d+'"><div class="dot"></div>'+d+(n?'<small>'+esc(n)+'</small>':'')+'</div>';
+  }).join('');
   exOutLamps={}; document.querySelectorAll('#exOutputs [data-y]').forEach(b=>exOutLamps[b.dataset.y]=b);
   exMonCache='';
 }
@@ -813,7 +829,7 @@ function exRenderMonitor(){
   if(out!==exMonCache){ exMonCache=out; document.getElementById('exMonitor').innerHTML=out; }
 }
 function exRenderLadder(){ updateGX(EXAMPLES[exKey].program, exState, exInputs); }
-function exRenderAll(){ exBuildPanels(); buildGX(EXAMPLES[exKey].program,'gxLadder'); buildMachine(); exUpdateAll(); }
+function exRenderAll(){ exBuildPanels(); buildGX(EXAMPLES[exKey].program,'gxLadder',EXAMPLES[exKey].names); buildMachine(); exUpdateAll(); }
 function exUpdateAll(){
   exRenderInputs(); exRenderOutputs(); exRenderLadder(); exRenderMonitor(); updateMachine();
   setTxt(document.getElementById('exScanInfo'),'Scan: '+exScanCount);
