@@ -104,6 +104,19 @@
   .el .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
   .branchadd{flex:none;margin-left:4px}
   .boxadd{flex:none;margin-left:4px}
+  /* v5.7 — cabang OR per-kontak: loop di bawah kontak, cuma sejajar kontak itu saja */
+  .oradd{flex:none;margin-left:2px}
+  .orwrap{border-left:2px solid #111;border-right:2px solid #111;border-bottom:2px solid #111;margin:3px 10px 0;padding:5px 2px 2px}
+  .orel{text-align:center}
+  .orel .dev{font-size:12.5px;font-weight:700;height:auto;min-height:14px;line-height:1.15;color:#111}
+  .orel.hot .dev{color:#0033cc}
+  .orel .devcode{font-size:9px;font-weight:400;color:#555}
+  .orel.hot .devcode{color:#0033cc}
+  .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect{stroke:#0033cc}
+  .orel.hot svg text{fill:#0033cc}
+  .orel .ctrl{margin-top:2px;white-space:nowrap}
+  .orel select{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
+  .orel .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
   .outstack{display:flex;flex-direction:column;gap:6px}
   .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 40px}
@@ -128,6 +141,7 @@
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
   /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
+  /* v5.7 — Mode Bebas: cabang OR per-kontak (+ OR di tiap kontak, seal-in sejajar satu kontak saja, kayak GX Works) */
   /* v5.6 — Contoh Simulasi: nama singkat per device di ladder + indikator OUTPUT (dari data contoh sendiri) */
   /* v5.5 — Mode Bebas: label perangkat (device comments); kotak timer IEC tetap; sim panel tetap 6 kartu */
   /* v5.5 — Mode Bebas: label perangkat (device comments) — nama sendiri per device, kode tetap standar */
@@ -241,6 +255,8 @@
   <h3>4. Dua gaya timer: coil (Mitsubishi) vs kotak (IEC)</h3>
   <div class="note"><b>Intinya:</b> di Mitsubishi, timer itu coil di <b>ujung rung</b> — <code>OUT T0 K30</code>. Di standar IEC (OpenPLC / Siemens), timer itu <b>kotak di tengah rung</b> — <code>TON</code> dengan <code>IN</code> di kiri dan <code>Q</code> di kanan, rung lanjut terus lewat kotaknya. Di <b>Mode Bebas</b> dua-duanya bisa dipakai: tombol <b>“⏱ + Timer Box”</b> nambahin kotak <code>TON</code> (tunda nyala), <code>TP</code> (denyut sekali), atau <code>TOF</code> (tunda mati) di tengah rung, presetnya dalam detik. Satu device <code>T</code> = satu timer: kalau <code>T0</code> dipakai kotak sekaligus coil, keduanya berbagi bit DONE yang sama — jadi pakai satu gaya per device biar gak bingung.</div>
 
+  <div class="note">💡 <b>Cabang OR per-kontak (Mode Bebas):</b> tombol <b>“+ OR”</b> di tiap kontak — cabangnya cuma sejajar kontak itu saja, mis. seal-in <b>Y0 sejajar X0</b>, STOP X1 tetap seri sesudahnya.</div>
+
   <div class="note">Siap coba? Lanjut ke tab <b>🏭 Contoh Simulasi</b> — ada rangkaian konveyor, motor, lampu lalu lintas, tangki air, star-delta, dan lainnya yang mesinnya bergerak beneran. Simbol ladder-nya (kontak NO/NC, coil, timer, counter) bisa kamu pelajari satu-satu lewat tombol <b>🔍 Penjelasan Device</b> di tiap contoh.</div>
 </section>
 <!-- ============ CONTOH & SIMULASI ============ -->
@@ -274,7 +290,7 @@
 <!-- ============ MODE BEBAS ============ -->
 <section id="tab-bebas" class="tab">
   <h2>🛠️ Mode Bebas — Editor Ladder</h2>
-  <p class="muted">Susun rung sendiri: kontak seri (AND), cabang OR, output OUT/SET/RST/PLS/Timer/Counter. Timer bisa juga dipasang sebagai kotak <b>TON/TP/TOF di tengah rung</b> (gaya IEC/OpenPLC) lewat tombol “⏱ + Timer Box”, presetnya dalam detik. Kasih nama sendiri ke perangkat lewat “🏷️ Label Perangkat” di bawah (mis. X0 = START) — kode X/Y/M/T/C tetap standar. Tekan <b>RUN</b> dan mainkan input X0–X7. Timer coil basis 100 ms (<code>K10</code> = 1 detik).</p>
+  <p class="muted">Susun rung sendiri: kontak seri (AND), cabang OR (seluruh rung) atau cabang OR per-kontak lewat tombol “+ OR” di tiap kontak — cabangnya cuma sejajar kontak itu saja (mis. seal-in Y0 sejajar X0, STOP X1 tetap seri sesudahnya), output OUT/SET/RST/PLS/Timer/Counter. Timer bisa juga dipasang sebagai kotak <b>TON/TP/TOF di tengah rung</b> (gaya IEC/OpenPLC) lewat tombol “⏱ + Timer Box”, presetnya dalam detik. Kasih nama sendiri ke perangkat lewat “🏷️ Label Perangkat” di bawah (mis. X0 = START) — kode X/Y/M/T/C tetap standar. Tekan <b>RUN</b> dan mainkan input X0–X7. Timer coil basis 100 ms (<code>K10</code> = 1 detik).</p>
   <div class="stickybar">
   <div class="toolbar">
     <button class="btn green" id="btnRun" onclick="toggleRun()">▶ RUN</button>
@@ -407,11 +423,27 @@ function readBit(st,dev,inputs){
 function branchCond(st,br,inputs){
   let run=true;
   for(const el of br){
-    if(isBoxKind(el.kind)){ run=st.timers[el.dev].boxQ; }
-    else { const b=readBit(st,el.dev,inputs); run=run&&(el.kind==='NO'?b:!b); }
+    if(isBoxKind(el.kind)) run=elSelfPow(st,el,inputs)||(run&&elOrPow(st,el,inputs));
+    else run=run&&elGroupPow(st,el,inputs);
   }
   return run;
 }
+/* ---- Cabang OR per-kontak (v5.7) ----
+   el.or = array kontak paralel yang hanya membungkus kontak ini saja
+   (mis. seal-in Y0 sejajar X0). Satu posisi seri = grup: kontak itu
+   sendiri OR cabang-cabangnya; rung = AND dari grup-grup. Cabang OR
+   whole-rung yang lama (rung.branches) tetap jalan seperti biasa. */
+function elSelfPow(st,el,inputs){
+  if(isBoxKind(el.kind)) return !!st.timers[el.dev].boxQ;
+  const b=readBit(st,el.dev,inputs);
+  return el.kind==='NO'?b:!b;
+}
+function elOrPow(st,el,inputs){
+  const ors=el.or||[];
+  for(const b of ors){ if(elSelfPow(st,b,inputs)) return true; }
+  return false;
+}
+function elGroupPow(st,el,inputs){ return elSelfPow(st,el,inputs)||elOrPow(st,el,inputs); }
 function rungCond(st,rung,inputs){
   return rung.branches.some(br=>branchCond(st,br,inputs));
 }
@@ -447,8 +479,8 @@ function updateBoxTimer(st,el,inVal){
 function branchCondStep(st,br,inputs){
   let run=true;
   for(const el of br){
-    if(isBoxKind(el.kind)){ run=updateBoxTimer(st,el,run); }
-    else { const b=readBit(st,el.dev,inputs); run=run&&(el.kind==='NO'?b:!b); }
+    if(isBoxKind(el.kind)){ const q=updateBoxTimer(st,el,run); run=q||(run&&elOrPow(st,el,inputs)); }
+    else { const b=readBit(st,el.dev,inputs); run=run&&((el.kind==='NO'?b:!b)||elOrPow(st,el,inputs)); }
   }
   return run;
 }
@@ -548,18 +580,14 @@ function updateGX(prog,st,inputs){
   for(const r of gxRefs){
     const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
     let hot;
-    if(t==='e') hot=elPow(st,prog[ri].branches[bi][ei],inputs);
+    if(t==='e') hot=elSelfPow(st,prog[ri].branches[bi][ei],inputs);
     else if(t==='w') hot= ei<0 ? prog[ri].branches[bi].every(el=>elPow(st,el,inputs)) : elPow(st,prog[ri].branches[bi][ei],inputs);
     else hot=rungCond(st,prog[ri],inputs);
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
   }
 }
 function renderGX(prog,st,inputs,elId){ buildGX(prog,elId); updateGX(prog,st,inputs); }
-function elPow(st,el,inputs){
-  if(isBoxKind(el.kind)) return !!st.timers[el.dev].boxQ;
-  const b=readBit(st,el.dev,inputs);
-  return el.kind==='NO'?b:!b;
-}
+function elPow(st,el,inputs){ return elGroupPow(st,el,inputs); }
 
 /* ================= CONTOH & MESIN ================= */
 const EXAMPLES={
@@ -1444,8 +1472,9 @@ function updateLadderHot(){
   for(const r of ladRefs){
     const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
     let hot;
-    if(t==='e') hot=elPower(program[ri].branches[bi][ei]);
-    else if(t==='w') hot= ei<0 ? program[ri].branches[bi].every(el=>elPower(el)) : elPower(program[ri].branches[bi][ei]);
+    if(t==='e') hot=elSelfPow(state,program[ri].branches[bi][ei],inputs);
+    else if(t==='p'){ const oi=+r.parts[4]; const el=program[ri].branches[bi][ei]; hot=el&&el.or&&el.or[oi]?elSelfPow(state,el.or[oi],inputs):false; }
+    else if(t==='w') hot= ei<0 ? program[ri].branches[bi].every(el=>elPow(state,el,inputs)) : elPow(state,program[ri].branches[bi][ei],inputs);
     else hot=rungCond(state,program[ri],inputs);
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
   }
@@ -1492,8 +1521,23 @@ function renderLadder(){
         } else {
           html+='<select onchange="setElDev('+ri+','+bi+','+ei+',this.value)">'+opts(CONTACT_DEVS,el.dev)+'</select>';
         }
-        html+=' <button class="del" title="Hapus" onclick="delEl('+ri+','+bi+','+ei+')">✕</button></div>'
-          +'</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
+        html+=' <button class="del" title="Hapus" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
+          +' <button class="btn secondary small oradd" title="Cabang OR sejajar kontak ini saja (mis. seal-in)" onclick="addElOr('+ri+','+bi+','+ei+')">+ OR</button></div>';
+        if(el.or&&el.or.length){
+          html+='<div class="orwrap">';
+          el.or.forEach((o,oi)=>{
+            html+='<div class="orel" data-lad="p:'+ri+':'+bi+':'+ei+':'+oi+'">'
+              +'<div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxContactSVG(o.kind,false)
+              +'<div class="ctrl"><select onchange="setElOrKind('+ri+','+bi+','+ei+','+oi+',this.value)">'
+              +'<option value="NO"'+(o.kind==='NO'?' selected':'')+'>NO</option>'
+              +'<option value="NC"'+(o.kind==='NC'?' selected':'')+'>NC</option></select> '
+              +'<select onchange="setElOrDev('+ri+','+bi+','+ei+','+oi+',this.value)">'+opts(CONTACT_DEVS,o.dev)+'</select>'
+              +' <button class="del" title="Hapus cabang OR" onclick="delElOr('+ri+','+bi+','+ei+','+oi+')">✕</button></div>'
+              +'</div>';
+          });
+          html+='</div>';
+        }
+        html+='</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
       html+='<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>';
       html+='<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah rung" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box</button>';
@@ -1521,7 +1565,7 @@ function renderLadder(){
       +'<button class="btn secondary small" onclick="addOutput('+ri+')">+ Output</button>'
       +'<button class="btn secondary small" onclick="delRung('+ri+')">Hapus Rung</button>'
       +'</div>';
-    stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+2+outs.length;
+    stepNo+=rung.branches.reduce((a,b)=>a+b.reduce((c,el)=>c+1+((el.or||[]).length),0),0)+2+outs.length;
   });
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
   wrap.innerHTML=html;
@@ -1545,6 +1589,11 @@ function setElPresetSec(ri,bi,ei,v){
 function addBoxEl(ri,bi){ program[ri].branches[bi].push({kind:'TON',dev:'T0',presetSec:3}); renderLadder(); }
 function delEl(ri,bi,ei){ program[ri].branches[bi].splice(ei,1); if(program[ri].branches[bi].length===0) program[ri].branches.splice(bi,1); if(program[ri].branches.length===0) program[ri].branches.push([newEl()]); renderLadder(); }
 function addEl(ri,bi){ program[ri].branches[bi].push(newEl()); renderLadder(); }
+/* ---- Cabang OR per-kontak (v5.7): paralel cuma sejajar satu kontak ---- */
+function addElOr(ri,bi,ei){ const el=program[ri].branches[bi][ei]; if(!el.or) el.or=[]; el.or.push(newEl()); renderLadder(); }
+function delElOr(ri,bi,ei,oi){ const el=program[ri].branches[bi][ei]; if(!el.or) return; el.or.splice(oi,1); if(el.or.length===0) delete el.or; renderLadder(); }
+function setElOrKind(ri,bi,ei,oi,v){ program[ri].branches[bi][ei].or[oi].kind=v; renderLadder(); }
+function setElOrDev(ri,bi,ei,oi,v){ program[ri].branches[bi][ei].or[oi].dev=v; renderLadder(); }
 function addBranch(ri){ program[ri].branches.push([newEl()]); renderLadder(); }
 function delRung(ri){ program.splice(ri,1); state=freshState(); renderLadder(); renderMonitor(); renderOutputs(); }
 function setOutKindAt(ri,oi,v){
