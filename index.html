@@ -19,6 +19,10 @@
   nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
   nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:14.5px;cursor:pointer}
   nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:#fff;font-weight:700}
+  /* v5.13 — garis pemisah antar rung ditebelin + abu gelap (border-bottom
+     .rungtools 1px #c8d2dc -> 2px #475569, slate gelap biar jelas di panel putih):
+     garis 1px terlalu tipis/transparan; biru #3b82f6 batal dipakai karena mirip
+     warna kabel bertegangan di ladder. */
   /* v5.12 — spasi antar rung + garis pemisah (margin bawah rung 9px -> 18px,
      .rungtools: margin bawah 4px -> 10px, padding bawah 6px + border-bottom
      1px #c8d2dc di bawah baris tombol — tiap rung terbaca terpisah jelas;
@@ -129,7 +133,7 @@
   .orel .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
   .outstack{display:flex;flex-direction:column;gap:6px}
-  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px 40px;padding:0 0 6px;border-bottom:1px solid #c8d2dc}
+  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px 40px;padding:0 0 6px;border-bottom:2px solid #475569}
   /* simulasi mesin Mode Bebas (2D ringan) */
   .simpanel{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
   .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
