@@ -19,6 +19,9 @@
   nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
   nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:14.5px;cursor:pointer}
   nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:#fff;font-weight:700}
+  /* v5.10 — rung Mode Bebas ringkas: elemen 68px (label 16 + simbol 30 + ctrl 22),
+     garis kabel di 31px; tombol aksi 5 biji jadi SATU baris (.rungtools),
+     .branchtools dicabut — 4 rung muat tanpa scroll. */
   /* v5.9 — layout selebar layar penuh: max-width 1400px dicabut, main span 100% viewport (padding samping 16px saja) */
   main{padding:14px 16px;max-width:none;width:100%;margin:0 auto}
   section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
@@ -39,7 +42,7 @@
   .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
   .btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
   .btn.green{background:#128a3e}
-  .btn.small{padding:5px 10px;font-size:12.5px}
+  .btn.small{padding:2px 8px;font-size:12px}
   .btn.sel{outline:2px solid var(--amber)}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
   .status{font-weight:700}
@@ -68,8 +71,8 @@
   /* GX Developer style ladder */
   .gx{background:#fff;color:#111;border:2px solid #7a8a9c;border-radius:4px;overflow-x:auto;font-family:"MS Gothic",ui-monospace,Menlo,monospace}
   .gx-title{background:#2456a6;color:#fff;padding:5px 10px;font-size:12.5px;font-weight:700}
-  .gx-body{padding:12px 10px;min-width:560px}
-  .gx-rung{display:flex;align-items:stretch;margin-bottom:14px}
+  .gx-body{padding:8px 10px;min-width:560px}
+  .gx-rung{display:flex;align-items:stretch;margin-bottom:8px}
   .gx-step{width:34px;flex:none;color:#2456a6;font-size:11px;text-align:right;padding-right:6px;padding-top:16px}
   .gx-rail{width:3px;background:#111;flex:none}
   .gx-branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -86,10 +89,10 @@
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
   /* editor ladder (GX Developer white style) */
-  .rung{display:flex;align-items:stretch;margin:0 0 10px;min-width:520px}
+  .rung{display:flex;align-items:stretch;margin:0 0 4px;min-width:520px}
   .rail{width:3px;background:#111;flex:none}
   .rungnum{color:#2456a6;font-size:11px;width:34px;flex:none;padding-top:22px;text-align:right;padding-right:6px}
-  .branches{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;padding:2px 0}
+  .branches{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:0}
   .branch{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
   .wire{height:2px;background:#111;flex:1;min-width:14px}
   .wire.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
@@ -120,7 +123,7 @@
   .orel .del{background:none;border:none;color:#d33;cursor:pointer;font-size:12px;padding:0 2px}
   .outbox{display:flex;align-items:center;gap:2px;flex:none}
   .outstack{display:flex;flex-direction:column;gap:6px}
-  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 40px}
+  .rungtools{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px 40px}
   /* simulasi mesin Mode Bebas (2D ringan) */
   .simpanel{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
   .stickybar{position:sticky;top:0;z-index:60;background:var(--panel);padding:8px 0 4px;margin:0 0 6px}
@@ -191,38 +194,34 @@
   .ex .result{margin-top:8px;font-weight:700}
   .ok{color:var(--green)} .bad{color:#ff6b6b}
   footer{padding:16px 20px;color:var(--muted);font-size:12.5px;text-align:center}
-  /* v5.8 — kabel rung kontinu: satu garis lurus dari rel kiri ke coil, tanpa putus.
-     Geometri tetap supaya garis selalu nempel di tengah simbol:
-     label 26px + simbol 30px -> garis kabel di 41px dari atas elemen (Mode Bebas);
-     Contoh pakai label 28px -> garis di 43px. Tiap elemen membawa wireline-nya
-     sendiri (.elwire) yang diwarnai sesuai aliran daya (ref 'v'); simbol SVG
-     diberi latar putih (.wbg) supaya kabel tidak tembus lewat kontak terbuka.
-     Loop OR per-kontak: vertikal .orvert dari garis kabel turun ke kontak loop. */
+  /* v5.10 — (revisi v5.8) geometri ringkas: label 16px + simbol 30px -> garis
+     kabel di 31px dari atas elemen (Mode Bebas). Loop OR: vertikal .orvert
+     dari garis kabel turun ke kontak loop (top -41px, bottom 35px; kotak timer
+     -52px karena elemennya lebih tinggi 11px oleh .tcval). */
   .branch{align-items:flex-start;gap:0}
-  .wire{margin-top:41px}
+  .wire{margin-top:31px}
   .outbox{align-items:flex-start;gap:0}
   .el{position:relative}
-  .el .dev{height:26px}
-  .el .tcval{margin-top:0;height:13px}
-  .el .ctrl{margin-top:0;height:28px;overflow:hidden;padding:0 10px}
+  .el .dev{height:16px}
+  .el .tcval{margin-top:0;height:11px}
+  .el .ctrl{margin-top:0;height:22px;overflow:hidden;padding:0 10px}
   .el svg{display:block;margin:0 auto;position:relative;z-index:1}
-  .elwire{position:absolute;left:0;right:0;top:41px;height:2px;background:#111;z-index:0}
+  .elwire{position:absolute;left:0;right:0;top:31px;height:2px;background:#111;z-index:0}
   .elwire.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
   .orel{position:relative}
-  .orel .dev{height:26px}
-  .orel .ctrl{margin-top:0;height:28px;overflow:hidden}
+  .orel .dev{height:16px}
+  .orel .ctrl{margin-top:0;height:22px;overflow:hidden}
   .orel svg{display:block;margin:0 auto;position:relative;z-index:1}
   .orel.hot .elwire{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
   .orwrap{position:relative;margin:3px 4px 0;padding:0;border:none}
-  .orvert{position:absolute;top:-47px;bottom:41px;width:2px;background:#111}
+  .orvert{position:absolute;top:-41px;bottom:35px;width:2px;background:#111}
   .orvert-l{left:0}
   .orvert-r{right:0}
-  .orvert-bx{top:-60px}
+  .orvert-bx{top:-52px}
   .orvert.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
-  .branchtools{display:flex;gap:6px;margin:2px 0 2px 40px}
   .branches{position:relative}
   .wirebus{position:absolute;right:0;width:2px;background:#111;display:none}
-  .rungnum{padding-top:36px}
+  .rungnum{padding-top:26px}
   /* Contoh (GX): sama, garis di 43px (label 28px) */
   .gx-branch{align-items:flex-start;gap:0}
   .gx-wire{margin-top:43px}
@@ -1619,10 +1618,7 @@ function renderLadder(){
         }
         html+='</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
-      html+='</div><div class="branchtools">'
-        +'<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>'
-        +'<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah rung" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box</button>'
-        +'</div>';
+      html+='</div>';
     });
     const outs=rungOuts(rung);
     html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div><div class="outstack">';
@@ -1642,6 +1638,11 @@ function renderLadder(){
     });
     html+='</div></div><div class="rail"></div></div>';
     html+='<div class="rungtools">'
+      + rung.branches.map((br,bi)=>{
+          const suf = rung.branches.length>1 ? ' '+(bi+1) : '';
+          return '<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini'+(rung.branches.length>1?' (cabang '+(bi+1)+')':'')+'" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)'+suf+'</button>'
+            +'<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah rung" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box'+suf+'</button>';
+        }).join('')
       +'<button class="btn secondary small" onclick="addBranch('+ri+')">+ Cabang OR</button>'
       +'<button class="btn secondary small" onclick="addOutput('+ri+')">+ Output</button>'
       +'<button class="btn secondary small" onclick="delRung('+ri+')">Hapus Rung</button>'
