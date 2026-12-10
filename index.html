@@ -19,6 +19,8 @@
   nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
   nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:10px 16px;font-size:14.5px;cursor:pointer}
   nav button.active{background:var(--panel);border-bottom:1px solid var(--panel);color:#fff;font-weight:700}
+  /* v5.11 — spasi antar rung dilonggarin dikit (margin bawah rung 4px -> 9px,
+     total rung polos ~103px, tetap di bawah 120px): v5.10 terlalu mepet. */
   /* v5.10 — rung Mode Bebas ringkas: elemen 68px (label 16 + simbol 30 + ctrl 22),
      garis kabel di 31px; tombol aksi 5 biji jadi SATU baris (.rungtools),
      .branchtools dicabut — 4 rung muat tanpa scroll. */
@@ -89,7 +91,7 @@
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
   /* editor ladder (GX Developer white style) */
-  .rung{display:flex;align-items:stretch;margin:0 0 4px;min-width:520px}
+  .rung{display:flex;align-items:stretch;margin:0 0 9px;min-width:520px}
   .rail{width:3px;background:#111;flex:none}
   .rungnum{color:#2456a6;font-size:11px;width:34px;flex:none;padding-top:22px;text-align:right;padding-right:6px}
   .branches{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:0}
