@@ -80,7 +80,7 @@
   .gx-el.hot .dev{color:#0033cc}
   .gx-el .devcode{font-size:11px;font-weight:700;color:#222}
   .gx-el.hot .devcode{color:#0033cc}
-  .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect{stroke:#0033cc}
+  .gx-el.hot svg line,.gx-el.hot svg circle,.gx-el.hot svg rect:not(.wbg){stroke:#0033cc}
   .gx-el.hot svg text{fill:#0033cc}
   .gx-out{display:flex;align-items:center;flex:none}
   .gx-end{color:#111;font-size:13px;font-weight:700;padding-left:40px}
@@ -95,7 +95,7 @@
   .el{text-align:center;flex:none;padding:0 1px;min-width:74px}
   .el .dev{font-size:12.5px;font-weight:700;height:14px;color:#111}
   .el.hot .dev{color:#0033cc}
-  .el.hot svg line,.el.hot svg circle,.el.hot svg rect{stroke:#0033cc}
+  .el.hot svg line,.el.hot svg circle,.el.hot svg rect:not(.wbg){stroke:#0033cc}
   .el.hot svg text{fill:#0033cc}
   .el .tcval{font-size:10.5px;color:#333;text-align:center;margin-top:1px;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .el.hot .tcval{color:#0033cc;font-weight:700}
@@ -112,7 +112,7 @@
   .orel.hot .dev{color:#0033cc}
   .orel .devcode{font-size:9px;font-weight:400;color:#555}
   .orel.hot .devcode{color:#0033cc}
-  .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect{stroke:#0033cc}
+  .orel.hot svg line,.orel.hot svg circle,.orel.hot svg rect:not(.wbg){stroke:#0033cc}
   .orel.hot svg text{fill:#0033cc}
   .orel .ctrl{margin-top:2px;white-space:nowrap}
   .orel select{background:#fff;color:#111;border:1px solid #9aa7b4;border-radius:4px;font-size:12px;padding:2px;max-width:100%}
@@ -141,6 +141,7 @@
   .simcard.on .bulb{fill:#ffb020;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,176,32,.8))}
   /* v4.8 — Mode Bebas: ladder lebih lebar + scroll sendiri (semua rung terjangkau), sim panel ringkas */
   /* v4.9 — Mode Bebas sim panel: 7 kartu (Y0–Y3 Motor, Y4–Y5 Lampu, Y6 Konveyor), tetap ringkas */
+  /* v5.8 — kabel rung kontinu (wireline di tiap elemen + vertikal loop OR nyambung ke garis) */
   /* v5.7 — Mode Bebas: cabang OR per-kontak (+ OR di tiap kontak, seal-in sejajar satu kontak saja, kayak GX Works) */
   /* v5.6 — Contoh Simulasi: nama singkat per device di ladder + indikator OUTPUT (dari data contoh sendiri) */
   /* v5.5 — Mode Bebas: label perangkat (device comments); kotak timer IEC tetap; sim panel tetap 6 kartu */
@@ -189,6 +190,48 @@
   .ex .result{margin-top:8px;font-weight:700}
   .ok{color:var(--green)} .bad{color:#ff6b6b}
   footer{padding:16px 20px;color:var(--muted);font-size:12.5px;text-align:center}
+  /* v5.8 — kabel rung kontinu: satu garis lurus dari rel kiri ke coil, tanpa putus.
+     Geometri tetap supaya garis selalu nempel di tengah simbol:
+     label 26px + simbol 30px -> garis kabel di 41px dari atas elemen (Mode Bebas);
+     Contoh pakai label 28px -> garis di 43px. Tiap elemen membawa wireline-nya
+     sendiri (.elwire) yang diwarnai sesuai aliran daya (ref 'v'); simbol SVG
+     diberi latar putih (.wbg) supaya kabel tidak tembus lewat kontak terbuka.
+     Loop OR per-kontak: vertikal .orvert dari garis kabel turun ke kontak loop. */
+  .branch{align-items:flex-start;gap:0}
+  .wire{margin-top:41px}
+  .outbox{align-items:flex-start;gap:0}
+  .el{position:relative}
+  .el .dev{height:26px}
+  .el .tcval{margin-top:0;height:13px}
+  .el .ctrl{margin-top:0;height:28px;overflow:hidden;padding:0 10px}
+  .el svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .elwire{position:absolute;left:0;right:0;top:41px;height:2px;background:#111;z-index:0}
+  .elwire.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
+  .orel{position:relative}
+  .orel .dev{height:26px}
+  .orel .ctrl{margin-top:0;height:28px;overflow:hidden}
+  .orel svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .orel.hot .elwire{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
+  .orwrap{position:relative;margin:3px 4px 0;padding:0;border:none}
+  .orvert{position:absolute;top:-47px;bottom:41px;width:2px;background:#111}
+  .orvert-l{left:0}
+  .orvert-r{right:0}
+  .orvert-bx{top:-60px}
+  .orvert.hot{background:#0033cc;box-shadow:0 0 4px rgba(0,51,204,.5)}
+  .branchtools{display:flex;gap:6px;margin:2px 0 2px 40px}
+  .branches{position:relative}
+  .wirebus{position:absolute;right:0;width:2px;background:#111;display:none}
+  .rungnum{padding-top:36px}
+  /* Contoh (GX): sama, garis di 43px (label 28px) */
+  .gx-branch{align-items:flex-start;gap:0}
+  .gx-wire{margin-top:43px}
+  .gx-el{position:relative}
+  .gx-el .dev{height:28px}
+  .gx-el .elwire{top:43px}
+  .gx-el svg{display:block;margin:0 auto;position:relative;z-index:1}
+  .gx-out{align-items:flex-start;gap:0}
+  .gx-branches{position:relative}
+  .gx-step{padding-top:38px}
 </style>
 </head>
 <body>
@@ -529,6 +572,7 @@ function gxContactSVG(kind,hot){
   const c='#111';
   const slash=kind==='NC'?'<line x1="16" y1="26" x2="44" y2="4" stroke="'+c+'" stroke-width="2"/>':'';
   return '<svg width="60" height="30" viewBox="0 0 60 30">'
+    +'<rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/>'
     +'<line x1="0" y1="15" x2="18" y2="15" stroke="'+c+'" stroke-width="2"/>'
     +'<line x1="42" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/>'
     +'<line x1="20" y1="4" x2="20" y2="26" stroke="'+c+'" stroke-width="3"/>'
@@ -536,14 +580,15 @@ function gxContactSVG(kind,hot){
 }
 function gxCoilSVG(out,hot){
   const c='#111';
-  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg>';
+  if(out.kind==='OUT') return '<svg width="60" height="30" viewBox="0 0 60 30"><rect class="wbg" x="0" y="0" width="60" height="30" fill="#fff"/><line x1="0" y1="15" x2="14" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="46" y1="15" x2="60" y2="15" stroke="'+c+'" stroke-width="2"/><circle cx="30" cy="15" r="11" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg>';
   const label={SET:'SET',RST:'RST',PLS:'PLS',T:out.dev,C:out.dev}[out.kind]||out.kind;
   const sub=(out.kind==='T'||out.kind==='C')?'<text x="32" y="26" fill="'+c+'" font-size="10" text-anchor="middle">K'+out.preset+'</text>':'';
-  return '<svg width="64" height="30" viewBox="0 0 64 30"><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="2"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="2"/><text x="32" y="15" fill="'+c+'" font-size="10" font-weight="bold" text-anchor="middle">'+label+'</text>'+sub+'</svg>';
+  return '<svg width="64" height="30" viewBox="0 0 64 30"><rect class="wbg" x="0" y="0" width="64" height="30" fill="#fff"/><line x1="0" y1="15" x2="8" y2="15" stroke="'+c+'" stroke-width="2"/><line x1="56" y1="15" x2="64" y2="15" stroke="'+c+'" stroke-width="2"/><rect x="8" y="3" width="48" height="24" fill="none" stroke="'+c+'" stroke-width="2"/><text x="32" y="15" fill="'+c+'" font-size="10" font-weight="bold" text-anchor="middle">'+label+'</text>'+sub+'</svg>';
 }
 function gxBoxSVG(el){
   const c='#111';
   return '<svg width="84" height="30" viewBox="0 0 84 30">'
+    +'<rect class="wbg" x="0" y="0" width="84" height="30" fill="#fff"/>'
     +'<line x1="0" y1="15" x2="10" y2="15" stroke="'+c+'" stroke-width="2"/>'
     +'<line x1="74" y1="15" x2="84" y2="15" stroke="'+c+'" stroke-width="2"/>'
     +'<rect x="10" y="3" width="64" height="24" fill="none" stroke="'+c+'" stroke-width="2"/>'
@@ -563,24 +608,26 @@ function buildGX(prog,elId,names){
     rung.branches.forEach((br,bi)=>{
       html+='<div class="gx-branch"><div class="gx-wire" data-gx="w:'+ri+':'+bi+':-1"></div>';
       br.forEach((el,ei)=>{
-        html+='<div class="gx-el" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="dev">'+exDevHTML(el.dev,names)+'</div>'+elSVG(el)+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
+        html+='<div class="gx-el" data-gx="e:'+ri+':'+bi+':'+ei+'"><div class="elwire" data-gx="v:'+ri+':'+bi+':'+ei+'"></div><div class="dev">'+exDevHTML(el.dev,names)+'</div>'+elSVG(el)+'</div><div class="gx-wire" data-gx="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
       html+='</div>';
     });
     html+='</div><div class="gx-out"><div class="gx-wire" data-gx="o:'+ri+'" style="min-width:22px"></div>'
-      +'<div class="gx-el" data-gx="c:'+ri+'"><div class="dev">'+exDevHTML(rung.out.dev,names)+'</div>'+gxCoilSVG(rung.out,false)+'</div></div><div class="gx-rail"></div></div>';
+      +'<div class="gx-el" data-gx="c:'+ri+'"><div class="elwire" data-gx="v:'+ri+':c"></div><div class="dev">'+exDevHTML(rung.out.dev,names)+'</div>'+gxCoilSVG(rung.out,false)+'</div></div><div class="gx-rail"></div></div>';
     stepNo+=rung.branches.reduce((a,b)=>a+b.length,0)+3;
   });
   html+='<div class="gx-end">'+stepNo+'&nbsp;&nbsp;—[ END ]—</div>';
   const box=document.getElementById(elId);
   box.innerHTML=html;
   gxRefs=[...box.querySelectorAll('[data-gx]')].map(n=>({n,parts:n.dataset.gx.split(':'),h:null}));
+  layoutWireBus(box);
 }
 function updateGX(prog,st,inputs){
   for(const r of gxRefs){
     const t=r.parts[0], ri=+r.parts[1], bi=+r.parts[2], ei=+r.parts[3];
     let hot;
     if(t==='e') hot=elSelfPow(st,prog[ri].branches[bi][ei],inputs);
+    else if(t==='v') hot= r.parts[2]==='c' ? rungCond(st,prog[ri],inputs) : elPow(st,prog[ri].branches[bi][ei],inputs);
     else if(t==='w') hot= ei<0 ? prog[ri].branches[bi].every(el=>elPow(st,el,inputs)) : elPow(st,prog[ri].branches[bi][ei],inputs);
     else hot=rungCond(st,prog[ri],inputs);
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
@@ -1474,6 +1521,8 @@ function updateLadderHot(){
     let hot;
     if(t==='e') hot=elSelfPow(state,program[ri].branches[bi][ei],inputs);
     else if(t==='p'){ const oi=+r.parts[4]; const el=program[ri].branches[bi][ei]; hot=el&&el.or&&el.or[oi]?elSelfPow(state,el.or[oi],inputs):false; }
+    else if(t==='v'){ if(r.parts[2]==='out'){ hot=rungCond(state,program[ri],inputs); } else { const el=program[ri].branches[bi][ei]; hot=el?elPow(state,el,inputs):false; } }
+    else if(t==='q'){ const el=program[ri].branches[bi][ei]; hot=el?elOrPow(state,el,inputs):false; }
     else if(t==='w') hot= ei<0 ? program[ri].branches[bi].every(el=>elPow(state,el,inputs)) : elPow(state,program[ri].branches[bi][ei],inputs);
     else hot=rungCond(state,program[ri],inputs);
     if(r.h!==hot){ r.h=hot; r.n.classList.toggle('hot',hot); }
@@ -1492,6 +1541,32 @@ function updateLadderHot(){
     if(r.txt!==txt){ r.txt=txt; r.n.textContent=txt; }
   }
 }
+/* ---- Kabel kontinu v5.8: bus vertikal di kanan kolom cabang ----
+   Menghubungkan garis kabel tiap cabang (whole-rung OR) ke kabel output.
+   Diukur dari posisi garis kabel tiap cabang (getBoundingClientRect) supaya
+   tepat walau tinggi cabang beda-beda (loop OR per-kontak). Kalau layout
+   belum tersedia (tab tersembunyi / jsdom) bus disembunyikan — dihitung
+   ulang tiap renderLadder/buildGX dan tiap ganti tab. */
+function layoutWireBus(wrap){
+  if(!wrap) return;
+  const cols=wrap.querySelectorAll('.branches,.gx-branches');
+  cols.forEach(col=>{
+    let bus=null;
+    for(const ch of col.children){ if(ch.classList&&ch.classList.contains('wirebus')){ bus=ch; break; } }
+    if(!bus){ bus=document.createElement('div'); bus.className='wirebus'; col.appendChild(bus); }
+    const branches=[];
+    for(const ch of col.children){ if(ch.classList&&(ch.classList.contains('branch')||ch.classList.contains('gx-branch'))) branches.push(ch); }
+    if(branches.length<2){ bus.style.display='none'; return; }
+    const firstWire=branches[0].querySelector('.wire,.gx-wire');
+    const lastWire=branches[branches.length-1].querySelector('.wire,.gx-wire');
+    if(!firstWire||!lastWire){ bus.style.display='none'; return; }
+    const cr=col.getBoundingClientRect();
+    const r0=firstWire.getBoundingClientRect(), r1=lastWire.getBoundingClientRect();
+    if(!r0.height||!r1.height){ bus.style.display='none'; return; }
+    const top=(r0.top-cr.top)+r0.height/2, bot=(r1.top-cr.top)+r1.height/2;
+    bus.style.display='block'; bus.style.top=top+'px'; bus.style.height=Math.max(0,bot-top)+'px';
+  });
+}
 function renderLadder(){
   const wrap=document.getElementById('ladder');
   if(program.length===0){
@@ -1507,6 +1582,7 @@ function renderLadder(){
       br.forEach((el,ei)=>{
         const isBox=isBoxKind(el.kind);
         html+='<div class="el" data-lad="e:'+ri+':'+bi+':'+ei+'">'
+          +'<div class="elwire" data-lad="v:'+ri+':'+bi+':'+ei+'"></div>'
           +'<div class="dev">'+devLabelHTML(el.dev)+'</div>'+(isBox?gxBoxSVG(el):gxContactSVG(el.kind,false))
           +(isBox?'<div class="tcval" data-box="'+ri+':'+bi+':'+ei+'"></div>':'')
           +'<div class="ctrl"><select onchange="setElKind('+ri+','+bi+','+ei+',this.value)">'
@@ -1524,9 +1600,12 @@ function renderLadder(){
         html+=' <button class="del" title="Hapus" onclick="delEl('+ri+','+bi+','+ei+')">✕</button>'
           +' <button class="btn secondary small oradd" title="Cabang OR sejajar kontak ini saja (mis. seal-in)" onclick="addElOr('+ri+','+bi+','+ei+')">+ OR</button></div>';
         if(el.or&&el.or.length){
-          html+='<div class="orwrap">';
+          html+='<div class="orwrap">'
+            +'<div class="orvert orvert-l'+(isBox?' orvert-bx':'')+'" data-lad="q:'+ri+':'+bi+':'+ei+'"></div>'
+            +'<div class="orvert orvert-r'+(isBox?' orvert-bx':'')+'" data-lad="q:'+ri+':'+bi+':'+ei+'"></div>';
           el.or.forEach((o,oi)=>{
             html+='<div class="orel" data-lad="p:'+ri+':'+bi+':'+ei+':'+oi+'">'
+              +'<div class="elwire"></div>'
               +'<div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxContactSVG(o.kind,false)
               +'<div class="ctrl"><select onchange="setElOrKind('+ri+','+bi+','+ei+','+oi+',this.value)">'
               +'<option value="NO"'+(o.kind==='NO'?' selected':'')+'>NO</option>'
@@ -1539,14 +1618,15 @@ function renderLadder(){
         }
         html+='</div><div class="wire" data-lad="w:'+ri+':'+bi+':'+ei+'"></div>';
       });
-      html+='<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>';
-      html+='<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah rung" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box</button>';
-      html+='</div>';
+      html+='</div><div class="branchtools">'
+        +'<button class="btn secondary small branchadd" title="Tambah kontak seri di jalur ini" onclick="addEl('+ri+','+bi+')">+ Kontak (seri)</button>'
+        +'<button class="btn secondary small boxadd" title="Tambah kotak timer IEC (TON/TP/TOF) di tengah rung" onclick="addBoxEl('+ri+','+bi+')">⏱ + Timer Box</button>'
+        +'</div>';
     });
     const outs=rungOuts(rung);
     html+='</div><div class="outbox"><div class="wire" data-lad="o:'+ri+'" style="min-width:20px"></div><div class="outstack">';
     outs.forEach((o,oi)=>{
-      html+='<div class="el" data-lad="c:'+ri+':'+oi+'"><div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxCoilSVG(o,false)
+      html+='<div class="el" data-lad="c:'+ri+':'+oi+'"><div class="elwire" data-lad="v:'+ri+':out:'+oi+'"></div><div class="dev">'+devLabelHTML(o.dev)+'</div>'+gxCoilSVG(o,false)
         +((o.kind==='T'||o.kind==='C')?'<div class="tcval" data-tc="'+(oi===0?ri:ri+':'+oi)+'"></div>':'')
         +'<div class="ctrl"><select onchange="setOutKindAt('+ri+','+oi+',this.value)">'
         +['OUT','SET','RST','PLS','T','C'].map(k=>'<option value="'+k+'"'+(o.kind===k?' selected':'')+'>'+({OUT:'OUT',SET:'SET',RST:'RST',PLS:'PLS',T:'Timer',C:'Counter'})[k]+'</option>').join('')
@@ -1573,6 +1653,7 @@ function renderLadder(){
   tcRefs=[...wrap.querySelectorAll('[data-tc]')].map(n=>{const p=n.dataset.tc.split(':');return {n,ri:+p[0],oi:+(p[1]||0),txt:null};});
   boxRefs=[...wrap.querySelectorAll('[data-box]')].map(n=>{const p=n.dataset.box.split(':');return {n,ri:+p[0],bi:+p[1],ei:+p[2],txt:null};});
   updateLadderHot();
+  layoutWireBus(wrap);
 }
 function setElKind(ri,bi,ei,v){
   const el=program[ri].branches[bi][ei]; el.kind=v;
@@ -1680,7 +1761,8 @@ function switchTab(name){
   curTab=name;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
-  if(name==='contoh') start3D(); else stop3D();
+  if(name==='contoh'){ start3D(); layoutWireBus(document.getElementById('gxLadder')); }
+  else { stop3D(); if(name==='bebas') layoutWireBus(document.getElementById('ladder')); }
 }
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
